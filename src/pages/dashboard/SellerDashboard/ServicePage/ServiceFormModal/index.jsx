@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     Dialog,
     DialogTitle,
@@ -119,6 +119,68 @@ function usePickerData() {
 // accept as a resubmission.
 const isNewUpload = (value) => typeof value === "string" && value.startsWith("data:");
 
+// Converts a form field (which is always a string from inputs, or possibly
+// "" for untouched optional fields) into a number for validation, without
+// the string/number foot-guns that caused the old disabled-button bug:
+//   - Number("") === 0, which silently passed checks like "> 100" even
+//     though the field was actually empty / unset.
+//   - Number(undefined) === NaN, Number(null) === 0 — inconsistent.
+// This instead gives you an explicit NaN for "not a usable number" so every
+// check below can treat "empty" and "invalid" the same way.
+const toNum = (value) => {
+    if (value === "" || value === null || value === undefined) return NaN;
+    return Number(value);
+};
+
+// Single source of truth for whether the form can be submitted.
+// Previously the Submit button's `disabled` prop and the guard clauses
+// inside handleSubmit checked slightly different conditions (handleSubmit
+// also rejected negative/NaN cancellation fees, which the disabled check
+// never looked at) — so a form could look enabled, get clicked, and
+// silently do nothing, or look disabled despite the input being valid.
+// Every check now lives here, and both the button and the submit handler
+// read from this one function.
+function getValidationErrors(form) {
+    const errors = [];
+
+    if (!form.name.trim()) errors.push("Name");
+
+    if (form.category_id === "" || form.category_id === null || form.category_id === undefined) {
+        errors.push("Category");
+    }
+    if (form.currency_id === "" || form.currency_id === null || form.currency_id === undefined) {
+        errors.push("Currency");
+    }
+
+    const basePrice = toNum(form.base_price);
+    if (Number.isNaN(basePrice) || basePrice <= 0) errors.push("Base price");
+
+    const duration = toNum(form.duration_mins);
+    if (Number.isNaN(duration) || duration <= 0) errors.push("Duration (mins)");
+
+    if (!form.thumbnail) errors.push("Thumbnail");
+
+    const maxBookings = toNum(form.max_bookings_per_slot);
+    if (Number.isNaN(maxBookings) || maxBookings < 1) {
+        errors.push("Max bookings/slot (must be 1 or more)");
+    }
+
+    // Cancellation fee is optional — only validate it if the user put
+    // something in it.
+    if (form.cancellation_fee_percent !== "") {
+        const fee = toNum(form.cancellation_fee_percent);
+        if (Number.isNaN(fee) || fee < 0 || fee > 100) {
+            errors.push("Cancellation fee % (must be 0–100)");
+        }
+    }
+
+    if (form.compare_at_price !== "" && Number.isNaN(toNum(form.compare_at_price))) {
+        errors.push("Compare-at price (invalid number)");
+    }
+
+    return errors;
+}
+
 export default function ServiceFormModal({
     open,
     onClose,
@@ -147,6 +209,9 @@ export default function ServiceFormModal({
 
     const isEditing = Boolean(editingService);
     const loading = creating || updating;
+
+    const validationErrors = useMemo(() => getValidationErrors(form), [form]);
+    const isValid = validationErrors.length === 0;
 
     useEffect(() => {
         if (!open) return;
@@ -219,32 +284,17 @@ export default function ServiceFormModal({
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Belt-and-suspenders: the button is already disabled when invalid,
+        // but don't let a stale click (or a future change to the disabled
+        // prop) slip a bad payload through.
+        if (!isValid) return;
+
         const { tagsInput, images, thumbnail, ...rest } = form;
 
         const tags = tagsInput
             .split(",")
             .map((t) => t.trim())
             .filter(Boolean);
-
-        const maxBookings = Number(form.max_bookings_per_slot);
-
-        const cancellationFee = Number(form.cancellation_fee_percent);
-
-        if (!thumbnail) {
-            return;
-        }
-
-        if (!maxBookings || maxBookings < 1) {
-            return;
-        }
-
-        if (
-            cancellationFee < 0 ||
-            cancellationFee > 100 ||
-            Number.isNaN(cancellationFee)
-        ) {
-            return;
-        }
 
         const payload = {
             ...rest,
@@ -268,14 +318,17 @@ export default function ServiceFormModal({
                 ? Number(form.buffer_mins)
                 : 0,
 
-            max_bookings_per_slot: maxBookings,
+            max_bookings_per_slot: Number(form.max_bookings_per_slot),
 
             cancellation_window_hours:
                 form.cancellation_window_hours
                     ? Number(form.cancellation_window_hours)
                     : null,
 
-            cancellation_fee_percent: cancellationFee,
+            cancellation_fee_percent:
+                form.cancellation_fee_percent === ""
+                    ? 0
+                    : Number(form.cancellation_fee_percent),
 
             is_remote: Boolean(form.is_remote),
 
@@ -361,7 +414,7 @@ export default function ServiceFormModal({
                                     color: fg.primary,
                                 }}
                             >
-                                Name
+                                Name *
                             </Typography>
 
                             <Box sx={fieldSx}>
@@ -440,7 +493,7 @@ export default function ServiceFormModal({
                                         mb: 0.6,
                                     }}
                                 >
-                                    Category
+                                    Category *
                                 </Typography>
 
                                 <Box sx={fieldSx}>
@@ -505,12 +558,8 @@ export default function ServiceFormModal({
                                             .filter(
                                                 (s) =>
                                                     !form.category_id ||
-                                                    s.category_id ===
-                                                    form.category_id ||
                                                     Number(s.category_id) ===
-                                                    Number(
-                                                        form.category_id
-                                                    )
+                                                    Number(form.category_id)
                                             )
                                             .map((s) => (
                                                 <MenuItem
@@ -535,7 +584,7 @@ export default function ServiceFormModal({
                                         mb: 0.6,
                                     }}
                                 >
-                                    Currency
+                                    Currency *
                                 </Typography>
 
                                 <Box sx={fieldSx}>
@@ -576,7 +625,7 @@ export default function ServiceFormModal({
                                         mb: 0.6,
                                     }}
                                 >
-                                    Base price
+                                    Base price *
                                 </Typography>
 
                                 <Box sx={fieldSx}>
@@ -634,7 +683,7 @@ export default function ServiceFormModal({
                                         mb: 0.6,
                                     }}
                                 >
-                                    Duration (mins)
+                                    Duration (mins) *
                                 </Typography>
 
                                 <Box sx={fieldSx}>
@@ -690,7 +739,7 @@ export default function ServiceFormModal({
                                         mb: 0.6,
                                     }}
                                 >
-                                    Max bookings/slot
+                                    Max bookings/slot *
                                 </Typography>
 
                                 <Box sx={fieldSx}>
@@ -1106,44 +1155,61 @@ export default function ServiceFormModal({
                     </Stack>
                 </DialogContent>
 
-                <DialogActions sx={{ px: 3, pb: 2.5 }}>
-                    <Button
-                        onClick={onClose}
-                        sx={{
-                            textTransform: "none",
-                            color: fg.secondary,
-                        }}
-                    >
-                        Cancel
-                    </Button>
+                <DialogActions
+                    sx={{
+                        px: 3,
+                        pb: 2.5,
+                        flexDirection: "column",
+                        alignItems: "stretch",
+                        gap: 1,
+                    }}
+                >
+                    {/* This is the fix for "button never becomes clickable":
+                        instead of a silent disabled flag, tell the user
+                        exactly what's still missing. */}
+                    {!isValid && (
+                        <Typography
+                            sx={{
+                                fontSize: 12,
+                                fontWeight: 600,
+                                color: "#EF4444",
+                                textAlign: "right",
+                            }}
+                        >
+                            Still needed: {validationErrors.join(", ")}
+                        </Typography>
+                    )}
 
-                    <Button
-                        type="submit"
-                        variant="contained"
-                        disabled={
-                            loading ||
-                            !form.name.trim() ||
-                            !form.base_price ||
-                            !form.category_id ||
-                            !form.currency_id ||
-                            !form.thumbnail ||
-                            Number(form.max_bookings_per_slot) < 1 ||
-                            Number(form.cancellation_fee_percent) > 100
-                        }
-                        sx={{
-                            backgroundColor: main.primary,
-                            textTransform: "none",
-                            fontWeight: 700,
-                            borderRadius: radiusTokens.md,
-                            px: 2.4,
-                        }}
-                    >
-                        {loading
-                            ? "Saving..."
-                            : isEditing
-                                ? "Save changes"
-                                : "Create service"}
-                    </Button>
+                    <Stack direction="row" justifyContent="flex-end" gap={1}>
+                        <Button
+                            onClick={onClose}
+                            sx={{
+                                textTransform: "none",
+                                color: fg.secondary,
+                            }}
+                        >
+                            Cancel
+                        </Button>
+
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            disabled={loading || !isValid}
+                            sx={{
+                                backgroundColor: main.primary,
+                                textTransform: "none",
+                                fontWeight: 700,
+                                borderRadius: radiusTokens.md,
+                                px: 2.4,
+                            }}
+                        >
+                            {loading
+                                ? "Saving..."
+                                : isEditing
+                                    ? "Save changes"
+                                    : "Create service"}
+                        </Button>
+                    </Stack>
                 </DialogActions>
             </Box>
         </Dialog>

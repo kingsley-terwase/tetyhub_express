@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
   Typography,
@@ -14,6 +14,8 @@ import {
   ListItemIcon,
   ListItemText,
   Divider,
+  Menu,
+  MenuItem,
 } from "@mui/material";
 import {
   Search24Regular,
@@ -22,9 +24,12 @@ import {
   Dismiss24Regular,
   QuestionCircle24Regular,
   ChevronRight24Regular,
+  ChevronDown24Regular,
   Tag24Regular,
   PeopleCommunity24Regular,
   Person24Filled,
+  Apps24Regular,
+  SignOut24Regular,
 } from "@fluentui/react-icons";
 import { useColor } from "@/contexts/color";
 import { spacingTokens, radius, radiusTokens } from "@/lib/theme";
@@ -34,6 +39,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/auth";
 import { getRoleBasePath } from "@/lib/roles";
 import { useCart } from "@/Hooks/cart";
+// Adjust this path to wherever useLogout actually lives in your project —
+// it sits next to useAuthStore per the file you shared.
+import { useLogout } from "@/Hooks/auth";
 
 const HEADING_FONT = "Syne";
 
@@ -53,18 +61,26 @@ function getNavIcon(label = "") {
 export default function Header() {
   const { bg, fg, border, main } = useColor();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [accountMenuAnchor, setAccountMenuAnchor] = useState(null);
+  const accountMenuOpen = Boolean(accountMenuAnchor);
   const navigate = useNavigate();
 
   const user = useAuthStore((s) => s.user);
   const permission = useAuthStore((s) => s.permission);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  const { cart } = useCart();
+  const { cart, lineItemCount, fetchCart } = useCart();
+  const { logout } = useLogout();
 
-  const cartItemCount = (cart?.items ?? cart?.item_count ?? cart?.products ?? []).reduce(
-    (sum, it) => sum + Number(it.quantity ?? it.qty ?? 1),
-    0
-  );
+  // Load the cart whenever there's a signed-in user to load it for — this is
+  // what actually makes the badge show a number. It was never being called
+  // before, so `cart` stayed null forever no matter how many items were added.
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchCart({ silent: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
 
   const handleLogin = () => {
     navigate("/login");
@@ -78,8 +94,17 @@ export default function Header() {
     navigate("/cart");
   };
 
-  const handleGreetingClick = () => {
+  const openAccountMenu = (event) => setAccountMenuAnchor(event.currentTarget);
+  const closeAccountMenu = () => setAccountMenuAnchor(null);
+
+  const handleDashboard = () => {
+    closeAccountMenu();
     navigate(getRoleBasePath(permission));
+  };
+
+  const handleLogout = async () => {
+    closeAccountMenu();
+    await logout();
   };
 
   return (
@@ -195,6 +220,10 @@ export default function Header() {
           })}
         </Stack>
 
+        {/* This Stack (cart + account) has no responsive `display` hiding on
+            itself, so the cart icon renders at every breakpoint — only the
+            account UI inside it changes between the icon-only mobile view
+            and the full greeting on larger screens. */}
         <Stack
           direction="row"
           spacing={spacingTokens.xs}
@@ -207,56 +236,86 @@ export default function Header() {
             sx={{ color: fg.primary }}
             aria-label="Cart"
           >
-            <Badge badgeContent={cartItemCount} color="error" max={99} invisible={cartItemCount === 0}>
+            <Badge
+              badgeContent={lineItemCount}
+              color="error"
+              max={99}
+              invisible={lineItemCount === 0}
+            >
               <ShoppingBag24Filled style={{ fontSize: 20 }} />
             </Badge>
           </IconButton>
 
           {isAuthenticated ? (
-            <Stack
-              direction="row"
-              alignItems="center"
-              gap={0.7}
-              onClick={handleGreetingClick}
-              sx={{
-                display: { xs: "none", sm: "flex" },
-                cursor: "pointer",
-                pl: 0.5,
-                pr: 1.3,
-                py: 0.6,
-                borderRadius: radius.full,
-                backgroundColor: bg.secondary,
-                border: `1px solid ${border.primary}`,
-              }}
-            >
-              <Box
+            <>
+              <Stack
+                direction="row"
+                alignItems="center"
+                gap={0.5}
+                onClick={openAccountMenu}
+                aria-haspopup="true"
+                aria-expanded={accountMenuOpen ? "true" : undefined}
                 sx={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: "50%",
-                  backgroundColor: main.primary,
-                  color: "#fff",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
+                  display: { xs: "none", sm: "flex" },
+                  cursor: "pointer",
+                  pl: 0.5,
+                  pr: 1,
+                  py: 0.6,
+                  borderRadius: radius.full,
+                  backgroundColor: bg.secondary,
+                  border: `1px solid ${border.primary}`,
                 }}
               >
-                <Person24Filled style={{ fontSize: 14 }} />
-              </Box>
-              <Typography
-                onClick={handleGreetingClick}
-                sx={{
-                  fontFamily: HEADING_FONT,
-                  fontSize: 13.5,
-                  fontWeight: 700,
-                  color: fg.primary,
-                  whiteSpace: "nowrap",
-                }}
+                <Box
+                  sx={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: "50%",
+                    backgroundColor: main.primary,
+                    color: "#fff",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Person24Filled style={{ fontSize: 14 }} />
+                </Box>
+                <Typography
+                  sx={{
+                    fontFamily: HEADING_FONT,
+                    fontSize: 13.5,
+                    fontWeight: 700,
+                    color: fg.primary,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {user?.firstname || "there"}
+                </Typography>
+                <ChevronDown24Regular style={{ fontSize: 14, color: fg.secondary }} />
+              </Stack>
+
+              <Menu
+                anchorEl={accountMenuAnchor}
+                open={accountMenuOpen}
+                onClose={closeAccountMenu}
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                transformOrigin={{ vertical: "top", horizontal: "right" }}
               >
-                Hi, {user?.firstname || "there"}
-              </Typography>
-            </Stack>
+                <MenuItem onClick={handleDashboard}>
+                  <ListItemIcon>
+                    <Apps24Regular style={{ fontSize: 18 }} />
+                  </ListItemIcon>
+                  Dashboard
+                </MenuItem>
+                <MenuItem onClick={handleLogout}>
+                  <ListItemIcon>
+                    <SignOut24Regular style={{ fontSize: 18 }} />
+                  </ListItemIcon>
+                  Logout
+                </MenuItem>
+              </Menu>
+            </>
           ) : (
             <Button
               variant="contained"
@@ -278,7 +337,10 @@ export default function Header() {
         </Stack>
       </Box>
 
-      {/* Mobile drawer — search + nav links + CTA, mirrors desktop content */}
+      {/* Mobile drawer — search + nav links + account, mirrors desktop content.
+          A dropdown menu is awkward inside an already-open drawer, so Dashboard
+          and Logout are shown as plain list items instead — same two actions,
+          simpler tap targets. */}
       <Drawer
         anchor="left"
         open={drawerOpen}
@@ -363,25 +425,75 @@ export default function Header() {
             })}
           </List>
 
-          <Box sx={{ px: spacingTokens.md, pt: spacingTokens.sm }}>
+          <Divider sx={{ borderColor: border.primary }} />
+
+          <Box sx={{ px: spacingTokens.md, py: spacingTokens.sm }}>
             {isAuthenticated ? (
-              <Button
-                fullWidth
-                variant="contained"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  handleGreetingClick();
-                }}
-                sx={{
-                  fontFamily: HEADING_FONT,
-                  textTransform: "none",
-                  fontWeight: 600,
-                  backgroundColor: main.primary,
-                  borderRadius: radius.full,
-                }}
-              >
-                Hi, {user?.firstname || "there"} — Go to dashboard
-              </Button>
+              <>
+                <Stack direction="row" alignItems="center" gap={1} sx={{ px: 1, pb: 1 }}>
+                  <Box
+                    sx={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: "50%",
+                      backgroundColor: main.primary,
+                      color: "#fff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Person24Filled style={{ fontSize: 15 }} />
+                  </Box>
+                  <Typography
+                    sx={{
+                      fontFamily: HEADING_FONT,
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: fg.primary,
+                    }}
+                  >
+                    Hi, {user?.firstname || "there"}
+                  </Typography>
+                </Stack>
+
+                <ListItemButton
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    handleDashboard();
+                  }}
+                  sx={{ borderRadius: radiusTokens.sm ?? 8 }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36 }}>
+                    <Apps24Regular style={{ fontSize: 20, color: fg.secondary }} />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="Dashboard"
+                    primaryTypographyProps={{
+                      sx: { fontFamily: HEADING_FONT, fontSize: 14, color: fg.primary },
+                    }}
+                  />
+                </ListItemButton>
+
+                <ListItemButton
+                  onClick={async () => {
+                    setDrawerOpen(false);
+                    await logout();
+                  }}
+                  sx={{ borderRadius: radiusTokens.sm ?? 8 }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36 }}>
+                    <SignOut24Regular style={{ fontSize: 20, color: fg.secondary }} />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="Logout"
+                    primaryTypographyProps={{
+                      sx: { fontFamily: HEADING_FONT, fontSize: 14, color: fg.primary },
+                    }}
+                  />
+                </ListItemButton>
+              </>
             ) : (
               <Button
                 fullWidth

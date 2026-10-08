@@ -11,8 +11,8 @@ import {
   ArrowRight24Regular,
   Tag24Regular,
   CheckmarkCircle24Filled,
-  ShoppingBag24Regular,
   Info24Regular,
+  ShoppingBagRegular,
 } from "@fluentui/react-icons";
 import { useColor } from "@/contexts/color";
 import { spacingTokens, radiusTokens } from "@/lib/theme";
@@ -28,23 +28,32 @@ const pop = keyframes`
   100% { transform: scale(1); opacity: 1; }
 `;
 
-// Client-side only — there's no promo-code endpoint in useCart, so this just
-// discounts the locally-known subtotal. Wire this to a real endpoint if/when
-// one exists.
+// Client-side only. The API returns `coupon: null`, so a coupon endpoint may
+// exist on the backend; if it does, replace this with a real call.
 const PROMO_CODES = {
   WELCOME10: 0.1,
   TETY5: 0.05,
 };
 
-const money = (n) => `₦${Number(n || 0).toLocaleString("en-NG")}`;
+// Change this if the backend returns prices in another currency (e.g. "$").
+const CURRENCY = "₦";
+
+const money = (n) =>
+  `${CURRENCY}${Number(n || 0).toLocaleString("en-NG", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })}`;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------------------
-// Normalization layer
-//
-// The shape of `result` returned by /cart/preview-checkout (and by
-// add/update/remove) isn't fixed in the hook, so this maps a handful of
-// likely field names onto what the UI needs. Trim/extend the `??` chains
-// below to match your actual API contract once you can see a real payload.
+// Normalization layer, matched to the real GET /cart/items payload:
+// result -> { cart_id, user_id, items[], total: "2500.00", item_count: "1" }
+// items[] -> { id, product_id, variant_id, product_name, thumbnail,
+//              price, quantity, subtotal }
+// (`stock` and `free_shipping` only appear on other endpoints, so they fall
+// back to safe defaults here.) Numbers can arrive as strings, so everything
+// goes through Number().
 // ---------------------------------------------------------------------------
 function normalizeItem(raw) {
   return {
@@ -55,28 +64,32 @@ function normalizeItem(raw) {
     sellerName: raw.seller_name ?? raw.seller?.name ?? raw.vendor?.name ?? "Seller",
     sellerVerified:
       raw.seller_verified ?? raw.seller?.verified ?? raw.vendor?.verified ?? false,
-    title: raw.title ?? raw.name ?? raw.product_name ?? "Item",
+    title: raw.product_name ?? raw.title ?? raw.name ?? "Item",
     variant: raw.variant_label ?? raw.variant_name ?? raw.option_label ?? "",
-    image: raw.image ?? raw.thumbnail ?? raw.photo ?? "",
+    image: raw.thumbnail ?? raw.image ?? raw.photo ?? "",
     price: Number(raw.price ?? raw.unit_price ?? raw.sale_price ?? 0),
-    originalPrice: raw.original_price ?? raw.compare_at_price ?? null,
+    originalPrice:
+      raw.original_price != null || raw.compare_at_price != null
+        ? Number(raw.original_price ?? raw.compare_at_price)
+        : null,
     qty: Number(raw.quantity ?? raw.qty ?? 1),
     stock: Number(raw.stock ?? raw.available_stock ?? raw.max_quantity ?? 99),
+    freeShipping: Boolean(raw.free_shipping),
   };
 }
 
 function normalizeCart(cart) {
   if (!cart) {
-    return { items: [], subtotal: 0, discount: 0, serviceFee: 0, total: 0 };
+    return { items: [], subtotal: 0, discount: 0, shippingFee: null, total: 0 };
   }
-  const rawItems = cart.items ?? cart.cart_items ?? cart.products ?? [];
-  const items = rawItems.map(normalizeItem);
-  const subtotal = cart.subtotal ?? items.reduce((s, it) => s + it.price * it.qty, 0);
-  const discount = cart.discount ?? 0;
-  const serviceFee =
-    cart.service_fee ?? cart.serviceFee ?? Math.round((subtotal - discount) * 0.015);
-  const total = cart.total ?? subtotal - discount + serviceFee;
-  return { items, subtotal, discount, serviceFee, total };
+  const items = (cart.items ?? []).map(normalizeItem);
+  const itemsSum = items.reduce((s, it) => s + it.price * it.qty, 0);
+  const subtotal = Number(cart.subtotal ?? itemsSum);
+  const discount = Number(cart.discount ?? 0);
+  // /cart/items has no shipping info; null means "not known yet".
+  const shippingFee = cart.shipping_fee != null ? Number(cart.shipping_fee) : null;
+  const total = Number(cart.total ?? subtotal - discount + (shippingFee ?? 0));
+  return { items, subtotal, discount, shippingFee, total };
 }
 
 export default function CartPage() {
@@ -89,61 +102,84 @@ export default function CartPage() {
     addToCart,
     updateCartItem,
     removeFromCart,
-    fetchCheckoutPreview,
+    fetchCart,
   } = useCart();
 
-  // "Saved for later" has no backing endpoint in useCart, so it's kept as
-  // client-only state: saving an item removes it from the *server* cart
-  // (via removeFromCart) and holds it in memory here; moving it back calls
-  // addToCart again. It won't survive a refresh — swap in a real
-  // save-for-later endpoint if one gets added later.
+  // "Saved for later" has no backing endpoint, so it's client-only state:
+  // saving removes the item from the server cart and holds it here; moving it
+  // back calls addToCart again. It won't survive a refresh.
   const [saved, setSaved] = useState([]);
   const [pendingId, setPendingId] = useState(null);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const [promoInput, setPromoInput] = useState("");
   const [promo, setPromo] = useState(null); // { code, rate }
   const [promoError, setPromoError] = useState("");
 
+  // Re-fetch the cart quietly (no error toast) after any change.
+  const refresh = () => fetchCart({ silent: true });
+
+  // Initial load, with one automatic retry in case the first request fails
+  // (e.g. before the auth token is attached).
+  const loadCart = async () => {
+    setLoadError("");
+    let res = await fetchCart({ silent: true });
+    if (!res?.success) {
+      await sleep(700);
+      res = await fetchCart({ silent: true });
+    }
+    if (!res?.success) {
+      setLoadError(res?.message || "We couldn't load your cart. Please try again.");
+    }
+    setHasLoaded(true);
+  };
+
   useEffect(() => {
-    (async () => {
-      await fetchCheckoutPreview();
-      setHasLoaded(true);
-    })();
+    loadCart();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { items, subtotal, discount: serverDiscount, serviceFee, total: serverTotal } =
-    useMemo(() => normalizeCart(cart), [cart]);
+  const {
+    items,
+    subtotal,
+    discount: serverDiscount,
+    shippingFee,
+    total: serverTotal,
+  } = useMemo(() => normalizeCart(cart), [cart]);
 
   const setQty = async (item, delta) => {
     const newQty = Math.max(1, Math.min(item.stock, item.qty + delta));
     if (newQty === item.qty) return;
     setPendingId(item.id);
-    await updateCartItem(item.productId, newQty, item.variantId);
+    const res = await updateCartItem(item.productId, newQty, item.variantId);
+    if (res?.success) await refresh();
     setPendingId(null);
   };
 
   const removeItem = async (item) => {
     setPendingId(item.id);
-    await removeFromCart(item.id);
+    const res = await removeFromCart(item.id);
+    if (res?.success) await refresh();
     setPendingId(null);
   };
 
   const moveToSaved = async (item) => {
     setPendingId(item.id);
     const res = await removeFromCart(item.id);
-    if (res.success) {
+    if (res?.success) {
       setSaved((prev) => [...prev, item]);
+      await refresh();
     }
     setPendingId(null);
   };
 
   const moveToCart = async (item) => {
     setPendingId(item.id);
-    const res = await addToCart(item.productId, 1, item.variantId);
-    if (res.success) {
+    const res = await addToCart(item.productId, item.qty || 1, item.variantId);
+    if (res?.success) {
       setSaved((prev) => prev.filter((x) => x.id !== item.id));
+      await refresh();
     }
     setPendingId(null);
   };
@@ -169,15 +205,17 @@ export default function CartPage() {
   const savingsTotal = useMemo(
     () =>
       items.reduce(
-        (sum, it) => sum + (it.originalPrice ? (it.originalPrice - it.price) * it.qty : 0),
+        (sum, it) =>
+          sum + (it.originalPrice && it.originalPrice > it.price
+            ? (it.originalPrice - it.price) * it.qty
+            : 0),
         0,
       ),
     [items],
   );
 
-  // Prefer server-computed totals; layer the local promo discount on top
-  // since there's no backend promo endpoint yet.
-  const promoDiscount = promo ? Math.round(subtotal * promo.rate) : 0;
+  // Server totals first; local promo discount layered on top.
+  const promoDiscount = promo ? Math.round(subtotal * promo.rate * 100) / 100 : 0;
   const discount = serverDiscount + promoDiscount;
   const total = Math.max(0, serverTotal - promoDiscount);
   const itemCount = items.reduce((n, it) => n + it.qty, 0);
@@ -195,14 +233,14 @@ export default function CartPage() {
     }
   };
 
-  const goToCheckout = async () => {
-    // Refresh totals right before handing off to the checkout page.
-    await fetchCheckoutPreview();
+  // The checkout page loads its own preview, so we just navigate.
+  const goToCheckout = () => {
+    if (loading) return;
     navigate("/checkout");
   };
 
   // ---------------- INITIAL LOAD ----------------
-  if (loading && !hasLoaded) {
+  if (!hasLoaded) {
     return (
       <Box
         sx={{
@@ -214,6 +252,53 @@ export default function CartPage() {
         }}
       >
         <CircularProgress sx={{ color: main.primary }} />
+      </Box>
+    );
+  }
+
+  // ---------------- LOAD ERROR (not the same as an empty cart) ----------------
+  if (loadError && items.length === 0) {
+    return (
+      <Box
+        sx={{
+          backgroundColor: bg.primary,
+          minHeight: "60vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: spacingTokens.md,
+        }}
+      >
+        <Stack alignItems="center" textAlign="center" gap={1.5} sx={{ maxWidth: 380 }}>
+          <Typography
+            sx={{ fontFamily: "Syne", fontWeight: 700, fontSize: 20, color: fg.primary }}
+          >
+            We couldn't load your cart
+          </Typography>
+          <Typography sx={{ fontSize: 14, color: fg.secondary, lineHeight: 1.6 }}>
+            {loadError}
+          </Typography>
+          <Box
+            onClick={async () => {
+              setHasLoaded(false);
+              await loadCart();
+            }}
+            sx={{
+              mt: 1,
+              backgroundColor: main.primary,
+              color: "#fff",
+              borderRadius: radiusTokens.md,
+              px: 3,
+              py: 1.2,
+              cursor: "pointer",
+              fontFamily: "Poppins",
+              fontWeight: 700,
+              fontSize: 14,
+            }}
+          >
+            Try again
+          </Box>
+        </Stack>
       </Box>
     );
   }
@@ -245,7 +330,7 @@ export default function CartPage() {
               mb: 1,
             }}
           >
-            <ShoppingBag24Regular style={{ fontSize: 36 }} />
+            <ShoppingBagRegular style={{ fontSize: 36 }} />
           </Box>
           <Typography
             sx={{ fontFamily: "Syne", fontWeight: 700, fontSize: 22, color: fg.primary }}
@@ -257,7 +342,7 @@ export default function CartPage() {
             product to get started.
           </Typography>
           <Box
-            onClick={() => navigate("/services")}
+            onClick={() => navigate("/products")}
             sx={{
               mt: 1,
               display: "inline-flex",
@@ -274,7 +359,7 @@ export default function CartPage() {
               fontSize: 14,
             }}
           >
-            Browse services
+            Browse products
             <ArrowRight24Regular style={{ fontSize: 18 }} />
           </Box>
         </Stack>
@@ -356,54 +441,58 @@ export default function CartPage() {
                 animation: `${fadeUp} 0.4s ease-out both`,
               }}
             >
-              {/* seller header */}
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-                sx={{
-                  px: 2,
-                  py: 1.4,
-                  backgroundColor: bg.secondary,
-                  borderBottom: `1px solid ${border.primary}`,
-                }}
-              >
-                <Stack direction="row" alignItems="center" gap={0.8}>
-                  <Box
-                    sx={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: "50%",
-                      backgroundColor: main.primary,
-                      color: "#fff",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      fontFamily: "Poppins",
-                    }}
-                  >
-                    {group.sellerName.charAt(0)}
-                  </Box>
-                  <Typography
-                    sx={{
-                      fontFamily: "Poppins",
-                      fontSize: 13.5,
-                      fontWeight: 700,
-                      color: fg.primary,
-                    }}
-                  >
-                    {group.sellerName}
+              {/* seller header (only when the API actually provides a seller) */}
+              {group.sellerId !== "unknown" && (
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  sx={{
+                    px: 2,
+                    py: 1.4,
+                    backgroundColor: bg.secondary,
+                    borderBottom: `1px solid ${border.primary}`,
+                  }}
+                >
+                  <Stack direction="row" alignItems="center" gap={0.8}>
+                    <Box
+                      sx={{
+                        width: 26,
+                        height: 26,
+                        borderRadius: "50%",
+                        backgroundColor: main.primary,
+                        color: "#fff",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 12,
+                        fontWeight: 700,
+                        fontFamily: "Poppins",
+                      }}
+                    >
+                      {group.sellerName.charAt(0)}
+                    </Box>
+                    <Typography
+                      sx={{
+                        fontFamily: "Poppins",
+                        fontSize: 13.5,
+                        fontWeight: 700,
+                        color: fg.primary,
+                      }}
+                    >
+                      {group.sellerName}
+                    </Typography>
+                    {group.sellerVerified && (
+                      <ShieldCheckmark24Regular
+                        style={{ fontSize: 15, color: main.primary }}
+                      />
+                    )}
+                  </Stack>
+                  <Typography sx={{ fontSize: 12, color: fg.tertiary }}>
+                    {group.rows.length} item{group.rows.length === 1 ? "" : "s"}
                   </Typography>
-                  {group.sellerVerified && (
-                    <ShieldCheckmark24Regular style={{ fontSize: 15, color: main.primary }} />
-                  )}
                 </Stack>
-                <Typography sx={{ fontSize: 12, color: fg.tertiary }}>
-                  {group.rows.length} item{group.rows.length === 1 ? "" : "s"}
-                </Typography>
-              </Stack>
+              )}
 
               {/* item rows */}
               {group.rows.map((it, idx) => {
@@ -430,14 +519,17 @@ export default function CartPage() {
                         borderRadius: radiusTokens.sm ?? 8,
                         overflow: "hidden",
                         flexShrink: 0,
+                        backgroundColor: bg.secondary,
                       }}
                     >
-                      <Box
-                        component="img"
-                        src={it.image}
-                        alt={it.title}
-                        sx={{ width: "100%", height: "100%", objectFit: "cover" }}
-                      />
+                      {it.image && (
+                        <Box
+                          component="img"
+                          src={it.image}
+                          alt={it.title}
+                          sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
+                      )}
                     </Box>
 
                     <Stack sx={{ flexGrow: 1, minWidth: 0 }} gap={0.4}>
@@ -452,9 +544,18 @@ export default function CartPage() {
                       >
                         {it.title}
                       </Typography>
-                      <Typography sx={{ fontSize: 12, color: fg.tertiary }}>
-                        {it.variant}
-                      </Typography>
+                      {it.variant && (
+                        <Typography sx={{ fontSize: 12, color: fg.tertiary }}>
+                          {it.variant}
+                        </Typography>
+                      )}
+                      {it.freeShipping && (
+                        <Typography
+                          sx={{ fontSize: 12, color: main.primary, fontWeight: 600 }}
+                        >
+                          Free shipping
+                        </Typography>
+                      )}
 
                       <Stack
                         direction="row"
@@ -541,7 +642,7 @@ export default function CartPage() {
 
                         {/* price */}
                         <Stack alignItems="flex-end" sx={{ ml: "auto" }}>
-                          {it.originalPrice && (
+                          {it.originalPrice && it.originalPrice > it.price && (
                             <Typography
                               sx={{
                                 fontSize: 11.5,
@@ -609,13 +710,17 @@ export default function CartPage() {
                           borderRadius: radiusTokens.sm ?? 8,
                           overflow: "hidden",
                           flexShrink: 0,
+                          backgroundColor: bg.secondary,
                         }}
                       >
-                        <Box
-                          component="img"
-                          src={it.image}
-                          sx={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        />
+                        {it.image && (
+                          <Box
+                            component="img"
+                            src={it.image}
+                            alt={it.title}
+                            sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        )}
                       </Box>
                       <Stack sx={{ flexGrow: 1, minWidth: 0 }}>
                         <Typography
@@ -632,7 +737,12 @@ export default function CartPage() {
                           {money(it.price)}
                         </Typography>
                       </Stack>
-                      <Stack direction="row" gap={1.2} alignItems="center" sx={{ flexShrink: 0 }}>
+                      <Stack
+                        direction="row"
+                        gap={1.2}
+                        alignItems="center"
+                        sx={{ flexShrink: 0 }}
+                      >
                         <Typography
                           onClick={() => moveToCart(it)}
                           sx={{
@@ -755,11 +865,18 @@ export default function CartPage() {
               <Row
                 label={
                   <Stack direction="row" alignItems="center" gap={0.4}>
-                    Service fee <Info24Regular style={{ fontSize: 13, color: fg.tertiary }} />
+                    Shipping <Info24Regular style={{ fontSize: 13, color: fg.tertiary }} />
                   </Stack>
                 }
-                value={money(serviceFee)}
+                value={
+                  shippingFee == null
+                    ? "Calculated at checkout"
+                    : shippingFee > 0
+                      ? money(shippingFee)
+                      : "Free"
+                }
                 fg={fg}
+                accent={shippingFee === 0 ? main.primary : undefined}
               />
             </Stack>
 
@@ -810,7 +927,9 @@ export default function CartPage() {
               {!loading && <ArrowRight24Regular style={{ fontSize: 17 }} />}
             </Box>
 
-            <Typography sx={{ fontSize: 11.5, color: fg.tertiary, textAlign: "center", mt: 1.4 }}>
+            <Typography
+              sx={{ fontSize: 11.5, color: fg.tertiary, textAlign: "center", mt: 1.4 }}
+            >
               Payments are held securely until your booking is confirmed complete.
             </Typography>
           </Box>

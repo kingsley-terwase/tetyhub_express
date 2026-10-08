@@ -58,6 +58,177 @@ function ToggleRow({ label, checked, onChange, fg, main }) {
 }
 
 /**
+ * Single row inside the Variants section. Holds name/SKU/price/stock for
+ * one variant (e.g. "Black / Large"). Kept as raw strings in state, same
+ * rationale as the rest of the form — coercion to numbers happens at
+ * submit time in the products hooks, not here.
+ */
+function VariantRow({ variant, index, onUpdate, onRemove, fg, border }) {
+    const box = fieldSx(border);
+    const set = (key) => (e) =>
+        onUpdate(index, { ...variant, [key]: e.target?.value ?? e });
+
+    return (
+        <Stack
+            direction="row"
+            gap={1}
+            alignItems="flex-end"
+            sx={{ border: `1px solid ${border.primary}`, borderRadius: 2, p: 1.2 }}
+        >
+            <Box sx={{ flex: 1.2 }}>
+                <Field label="Variant name" fg={fg}>
+                    <Box sx={box}>
+                        <InputBase
+                            fullWidth
+                            value={variant.name || ""}
+                            onChange={set("name")}
+                            placeholder="e.g. Black / Large"
+                            sx={{ fontSize: 13, color: fg.primary }}
+                        />
+                    </Box>
+                </Field>
+            </Box>
+
+            <Box sx={{ flex: 1 }}>
+                <Field label="SKU" fg={fg}>
+                    <Box sx={box}>
+                        <InputBase
+                            fullWidth
+                            value={variant.sku || ""}
+                            onChange={set("sku")}
+                            placeholder="Optional"
+                            sx={{ fontSize: 13, color: fg.primary }}
+                        />
+                    </Box>
+                </Field>
+            </Box>
+
+            <Box sx={{ flex: 0.8 }}>
+                <Field label="Price" fg={fg}>
+                    <Box sx={box}>
+                        <InputBase
+                            fullWidth
+                            type="number"
+                            value={variant.price ?? ""}
+                            onChange={set("price")}
+                            placeholder="0.00"
+                            sx={{ fontSize: 13, color: fg.primary }}
+                        />
+                    </Box>
+                </Field>
+            </Box>
+
+            <Box sx={{ flex: 0.8 }}>
+                <Field label="Stock" fg={fg}>
+                    <Box sx={box}>
+                        <InputBase
+                            fullWidth
+                            type="number"
+                            value={variant.stock ?? ""}
+                            onChange={set("stock")}
+                            placeholder="0"
+                            sx={{ fontSize: 13, color: fg.primary }}
+                        />
+                    </Box>
+                </Field>
+            </Box>
+
+            <Box sx={{ pb: 1 }}>
+                <Typography
+                    onClick={() => onRemove(index)}
+                    sx={{ fontSize: 12, fontWeight: 700, color: "#EF4444", cursor: "pointer", whiteSpace: "nowrap" }}
+                >
+                    Remove
+                </Typography>
+            </Box>
+        </Stack>
+    );
+}
+
+/**
+ * Toggle + dynamic list of variant rows. Only relevant when
+ * value.has_variants is true; otherwise just shows the toggle.
+ * value.variants is an array of { name, sku, price, stock } objects,
+ * created/managed entirely through onChange({ variants: [...] }).
+ */
+function VariantsSection({ value, onChange, fg, border, main }) {
+    const variants = value.variants || [];
+
+    const addVariant = () => {
+        onChange({
+            variants: [...variants, { name: "", sku: "", price: "", stock: "" }],
+        });
+    };
+
+    const updateVariant = (index, updated) => {
+        const next = [...variants];
+        next[index] = updated;
+        onChange({ variants: next });
+    };
+
+    const removeVariant = (index) => {
+        onChange({ variants: variants.filter((_, i) => i !== index) });
+    };
+
+    return (
+        <FormSection
+            title="Variants"
+            description="Enable if this product comes in multiple options like size or color"
+            fg={fg}
+            border={border}
+        >
+            <ToggleRow
+                label="This product has variants"
+                checked={Boolean(value.has_variants)}
+                onChange={(v) => {
+                    onChange({
+                        has_variants: v,
+                        // Seed one empty row the first time it's turned on
+                        variants:
+                            v && variants.length === 0
+                                ? [{ name: "", sku: "", price: "", stock: "" }]
+                                : variants,
+                    });
+                }}
+                fg={fg}
+                main={main}
+            />
+
+            {value.has_variants && (
+                <Stack gap={1.2} sx={{ mt: 1 }}>
+                    {variants.map((variant, index) => (
+                        <VariantRow
+                            key={index}
+                            variant={variant}
+                            index={index}
+                            onUpdate={updateVariant}
+                            onRemove={removeVariant}
+                            fg={fg}
+                            border={border}
+                        />
+                    ))}
+
+                    <Box
+                        onClick={addVariant}
+                        sx={{
+                            border: `1px dashed ${border.primary}`,
+                            borderRadius: 2,
+                            py: 1,
+                            textAlign: "center",
+                            cursor: "pointer",
+                        }}
+                    >
+                        <Typography sx={{ fontSize: 13, fontWeight: 700, color: main.primary }}>
+                            + Add another variant
+                        </Typography>
+                    </Box>
+                </Stack>
+            )}
+        </FormSection>
+    );
+}
+
+/**
  * `value` / `onChange(patch)` hold the full product form state as one
  * object so the Add and Edit pages can share this body without duplicating
  * ~20 individual useState calls.
@@ -67,6 +238,7 @@ function ToggleRow({ label, checked, onChange, fg, main }) {
  * state (so the input doesn't fight the user while typing "12." or ""),
  * and the actual number coercion happens once, at submit time, in the
  * products hooks. Don't skip that step if you change how this is wired up.
+ * This applies to variant price/stock fields too.
  *
  * Layout: sections are arranged in two columns on wider screens (left/right)
  * and collapse to a single stacked column on small screens. Images is kept
@@ -283,6 +455,8 @@ export default function ProductFormFields({ value, onChange, existingImageUrls, 
                         </Box>
                     </Stack>
                 </FormSection>
+
+                <VariantsSection value={value} onChange={onChange} fg={fg} border={border} main={main} />
 
                 <FormSection title="Inventory & shipping" fg={fg} border={border}>
                     <ToggleRow label="Track inventory" checked={Boolean(value.track_inventory)} onChange={(v) => onChange({ track_inventory: v })} fg={fg} main={main} />

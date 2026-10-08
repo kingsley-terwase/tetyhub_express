@@ -52,6 +52,6 @@ export function isCustomerRole(permission) {
 export function getRoleBasePath(permission) {
   if (isAdminRole(permission)) return "/dashboard/admin";
   if (isVendorRole(permission)) return "/dashboard/seller";
-  if (isCustomerRole(permission)) return "/account";
+  if (isCustomerRole(permission)) return "/";
   return "/login";
 }

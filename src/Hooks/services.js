@@ -16,7 +16,7 @@ export const useServices = () => {
         try {
             const response = await axiosInstance.get("/vendor/services", { params: { offset, limit } });
             const { result, success, message } = response.data;
-
+            console.log("fetchServices response:", response.data);
             if (!success || !result) {
                 notifyError(message || "Could not load services");
                 setLoading(false);
@@ -48,6 +48,7 @@ export const useServiceDetail = () => {
     try {
       const response = await axiosInstance.get(`/vendor/service/view/${id}`);
       const { result, success, message } = response.data;
+      console.log("fetchService response:", response.data);
       if (!success) {
         notifyError(message || "Could not load service");
         setLoading(false);
