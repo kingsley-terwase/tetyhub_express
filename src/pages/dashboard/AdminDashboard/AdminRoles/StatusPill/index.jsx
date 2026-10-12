@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { Box, Typography } from "@mui/material";
 
-const GREEN = "#22C55E";
+import { palette } from "@/lib/theme";
+const GREEN = palette.success;
 const GRAY = "#94A3B8";
 
 export default function StatusPill({ active }) {

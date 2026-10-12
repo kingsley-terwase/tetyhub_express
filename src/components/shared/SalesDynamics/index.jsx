@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { spacingTokens } from "@/lib/theme";
+import { spacingTokens, palette } from "@/lib/theme";
 import { useColor } from "@/contexts/color";
 // import { Card } from "@/components/ui";
 
@@ -67,7 +67,7 @@ export default function SalesDynamics() {
                       width: "100%",
                       height: `${heightPercent}%`,
                       borderRadius: 10,
-                      background: "#3B82F6",
+                      background: palette.info,
                     }}
                   />
                 </Box>

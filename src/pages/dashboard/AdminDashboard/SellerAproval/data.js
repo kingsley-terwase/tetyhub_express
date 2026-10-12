@@ -1,0 +1,65 @@
+// @ts-nocheck
+// ---- Mock applications — replace with a real query ----
+export const APPLICATIONS = [
+  {
+    id: "app1",
+    business: "Kaduna Kitchens",
+    owner: "Fatima Bello",
+    category: "Home services · Catering",
+    email: "fatima@kadunakitchens.ng",
+    city: "Kaduna",
+    applied: "2 days ago",
+    docs: 3,
+    status: "pending",
+  },
+  {
+    id: "app2",
+    business: "Bright Frame Studio",
+    owner: "Tunde Alaba",
+    category: "Photography & video",
+    email: "tunde@brightframe.co",
+    city: "Lagos",
+    applied: "6 hours ago",
+    docs: 4,
+    status: "pending",
+  },
+  {
+    id: "app3",
+    business: "Ilé Repairs Co.",
+    owner: "Emeka Obi",
+    category: "Handyman & repairs",
+    email: "emeka@ilerepairs.ng",
+    city: "Enugu",
+    applied: "1 day ago",
+    docs: 2,
+    status: "pending",
+  },
+  {
+    id: "app4",
+    business: "Naija Cleaners",
+    owner: "Grace Effiong",
+    category: "Home cleaning",
+    email: "grace@naijacleaners.ng",
+    city: "Port Harcourt",
+    applied: "5 days ago",
+    docs: 3,
+    status: "approved",
+  },
+  {
+    id: "app5",
+    business: "QuickFix Autos",
+    owner: "Ibrahim Sule",
+    category: "Auto repair",
+    email: "ibrahim@quickfixautos.ng",
+    city: "Kano",
+    applied: "1 week ago",
+    docs: 1,
+    status: "rejected",
+  },
+];
+
+export const TABS = [
+  { key: "pending", label: "Pending" },
+  { key: "approved", label: "Approved" },
+  { key: "rejected", label: "Rejected" },
+];

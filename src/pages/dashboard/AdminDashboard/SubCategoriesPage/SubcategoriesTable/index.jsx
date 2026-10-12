@@ -2,7 +2,8 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { Edit24Regular, Eye24Regular } from "@fluentui/react-icons";
 
-const GREEN = "#22C55E";
+import { palette } from "@/lib/theme";
+const GREEN = palette.success;
 const GRAY = "#94A3B8";
 
 function StatusPill({ active }) {

@@ -1,60 +1,15 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
+
 import { Box, Stack, Typography, Button, InputBase } from "@mui/material";
 import { AddFilled, Search24Regular } from "@fluentui/react-icons";
-import { useColor } from "@/contexts/color";
 import { radiusTokens } from "@/lib/theme";
-import { useAdmins } from "@/Hooks/admins";
 import AdminsTable from "./AdminsTable";
 import AdminFormModal from "./AdminFormModal";
-
-const PAGE_SIZE = 10;
-const STATUS_FILTERS = [
-    { id: "", label: "All" },
-    { id: "active", label: "Active" },
-    { id: "pending", label: "Pending" },
-    { id: "suspended", label: "Suspended" },
-];
+import { PAGE_SIZE, STATUS_FILTERS } from "./data";
+import { useAdminsPage } from "./useAdminsPage";
 
 export default function AdminsPage() {
-    const { fg, bg, border, main } = useColor();
-    const { fetchAdmins, admins, total, loading } = useAdmins();
-
-    const [search, setSearch] = useState("");
-    const [status, setStatus] = useState("");
-    const [offset, setOffset] = useState(0);
-    const [modalOpen, setModalOpen] = useState(false);
-    const [editingAdmin, setEditingAdmin] = useState(null);
-
-    const load = () => fetchAdmins({ offset, limit: PAGE_SIZE, search, status });
-
-    useEffect(() => {
-        load();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [offset, status]);
-
-    // Debounced search — waits for a pause in typing rather than firing on every keystroke.
-    useEffect(() => {
-        const id = setTimeout(() => {
-            setOffset(0);
-            load();
-        }, 400);
-        return () => clearTimeout(id);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [search]);
-
-    const handleAdd = () => {
-        setEditingAdmin(null);
-        setModalOpen(true);
-    };
-
-    const handleEdit = (admin) => {
-        setEditingAdmin(admin);
-        setModalOpen(true);
-    };
-
-    const page = Math.floor(offset / PAGE_SIZE) + 1;
-    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const { admins, bg, border, editingAdmin, fg, handleAdd, handleEdit, load, loading, main, modalOpen, offset, page, search, setModalOpen, setOffset, setSearch, setStatus, status, total, totalPages } = useAdminsPage();
 
     return (
         <Box>
@@ -70,7 +25,7 @@ export default function AdminsPage() {
                         Admins
                     </Typography>
                     <Typography sx={{ fontSize: 13, color: fg.secondary, mt: 0.4 }}>
-                        Everyone with admin access to TETYHUB.
+                        Everyone with admin access to TetyHub.
                     </Typography>
                 </Box>
 

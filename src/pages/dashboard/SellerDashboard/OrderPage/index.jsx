@@ -1,64 +1,22 @@
-import { useState, useMemo } from "react";
+
 import { Box, Stack, Typography } from "@mui/material";
-import { useNavigate } from "react-router-dom";
 
 import { Table, TableHead, TableBody } from "@/components/ui";
-import { useColor } from "@/contexts/color";
+
 import { spacingTokens, radius } from "@/lib/theme";
 
-import { orders, columns, avatarColors } from "./lib.js";
+import { orders, columns, avatarColors } from "./lib";
 import { AddRegular, ArrowDownloadRegular } from "@fluentui/react-icons";
 
-import { usePagination } from "@/lib/pagination.js";
 import { OrderSummaryCards } from "./OrderSummaryCard/index.jsx";
-import { OrderRow } from "./OrderRow/index.jsx";
+import { OrderRow } from "./OrderRow/index";
 import { TablePagination } from "@/components/shared/index.js";
 import FilterOrder from "./FilterOrder/index.jsx";
-import { useAuthStore } from "@/store/auth.js";
-import { getRoleKey, getRoleBasePath } from "@/lib/roles.js";
+
+import { useOrderPage } from "./useOrderPage";
 
 export default function OrderPage() {
-  const { bg, fg, border, main } = useColor();
-  const navigate = useNavigate();
-
-  const { permission } = useAuthStore.getState();
-  // @ts-ignore
-  const role = getRoleKey(permission);
-  const isSeller = role === "seller";
-  // @ts-ignore
-  const base = getRoleBasePath(permission);
-
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [risk, setRisk] = useState("all");
-  const [selected, setSelected] = useState([]);
-
-  /** toggle select */
-  const toggleOne = (/** @type {string} */ id) =>
-    // @ts-ignore
-    setSelected((p) =>
-      // @ts-ignore
-      p.includes(id) ? p.filter((x) => x !== id) : [...p, id],
-    );
-
-  /** filtering */
-  const filtered = useMemo(() => {
-    return orders.filter((o) => {
-      const matchSearch =
-        o.customer.toLowerCase().includes(search.toLowerCase()) ||
-        o.id.toLowerCase().includes(search.toLowerCase());
-
-      const matchStatus = status === "all" || o.status === status;
-      const matchRisk = risk === "all" || o.risk === risk;
-
-      return matchSearch && matchStatus && matchRisk;
-    });
-  }, [search, status, risk]);
-
-  const pg = usePagination({
-    data: filtered,
-    defaultPerPage: 5,
-  });
+  const { base, bg, border, fg, filtered, isSeller, main, navigate, pg, risk, search, selected, setRisk, setSearch, setStatus, status, toggleOne } = useOrderPage();
 
   return (
     <Stack gap={spacingTokens.md}>

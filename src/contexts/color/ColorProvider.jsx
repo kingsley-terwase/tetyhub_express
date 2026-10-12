@@ -15,6 +15,7 @@ import {
   shadowColors,
 } from "@/lib/theme";
 import ColorContext from "./ColorContext";
+import { applyBrandVariables } from "@/config/applyBrand";
 
 /**
  * @param {Object} props
@@ -36,6 +37,8 @@ export default function ColorProvider({ children }) {
     if (typeof window !== "undefined") {
       localStorage.setItem(THEME_KEY, theme);
     }
+    // Publish --th-* CSS variables (colours, fonts, radius) for plain-CSS consumers.
+    applyBrandVariables(theme);
   }, [theme]);
 
   const toggleTheme = () => setTheme((theme) => (theme === "light" ? "dark" : "light"));

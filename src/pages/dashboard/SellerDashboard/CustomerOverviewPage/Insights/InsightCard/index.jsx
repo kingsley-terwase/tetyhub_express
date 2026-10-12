@@ -1,6 +1,6 @@
 import { HorizontalBar } from "@/components/shared";
 import { Card, Typography } from "@/components/ui";
-import { spacingTokens } from "@/lib/theme";
+import { spacingTokens, palette } from "@/lib/theme";
 import { ArrowTrendingDownRegular, ArrowTrendingRegular } from "@fluentui/react-icons";
 import { CardContent, Stack } from "@mui/material";
 
@@ -18,8 +18,8 @@ export default function InsightCard({ label, subLabel, value, total, trend, colo
     trend === "up" ? ArrowTrendingRegular : trend === "down" ? ArrowTrendingDownRegular : undefined;
 
   const iconColor = {
-    up: "#05970F",
-    down: "#FF0004",
+    up: palette.success,
+    down: palette.danger,
   };
 
   return (

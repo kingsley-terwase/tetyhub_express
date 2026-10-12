@@ -2,6 +2,7 @@
 import { Stack, Typography } from "@mui/material";
 import { ModalShell, PrimaryButton, GhostButton } from "../../SellerUi";
 
+import { palette } from "@/lib/theme";
 export default function ConfirmDialog({
   open,
   onClose,
@@ -15,7 +16,7 @@ export default function ConfirmDialog({
   border,
   main,
 }) {
-  const accent = danger ? { primary: "#F04F4F" } : main;
+  const accent = danger ? { primary: palette.danger } : main;
   return (
     <ModalShell
       open={open}

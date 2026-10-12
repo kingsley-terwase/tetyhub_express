@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Box, Stack, Typography, Collapse } from "@mui/material";
 import { ChevronDown20Regular, ChevronRight20Regular } from "@fluentui/react-icons";
-import { radiusTokens } from "@/lib/theme";
 
 export default function FormSection({ title, description, defaultOpen = true, fg, border, children }) {
     const [open, setOpen] = useState(defaultOpen);

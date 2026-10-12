@@ -10,6 +10,7 @@ import {
   Avatar,
 } from "../../SellerUi";
 
+import { palette } from "@/lib/theme";
 export default function ReviewReplyModal({
   open,
   onClose,
@@ -71,7 +72,7 @@ export default function ReviewReplyModal({
                   key={i}
                   style={{
                     fontSize: 12,
-                    color: i < review.rating ? "#E8912D" : border.primary,
+                    color: i < review.rating ? palette.warning : border.primary,
                   }}
                 />
               ))}

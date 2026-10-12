@@ -1,15 +1,9 @@
 // @ts-nocheck
-import { Box, Stack, Typography } from "@mui/material";
+import { ModalShell, GhostButton, PrimaryButton, Avatar, Pill, money } from "../../SellerUi";
+import { Stack, Typography, Box } from "@mui/material";
 import { Mail24Regular } from "@fluentui/react-icons";
-import {
-  ModalShell,
-  PrimaryButton,
-  GhostButton,
-  Pill,
-  Avatar,
-  money,
-} from "../../SellerUi";
 import { radiusTokens } from "@/lib/theme";
+import StatRow from "./StatRow";
 
 export default function CustomerDetailModal({
   open,
@@ -137,18 +131,5 @@ export default function CustomerDetailModal({
         )}
       </Stack>
     </ModalShell>
-  );
-}
-
-function StatRow({ label, value, fg }) {
-  return (
-    <Stack direction="row" justifyContent="space-between" sx={{ py: 0.5 }}>
-      <Typography sx={{ fontSize: 12.5, color: fg.tertiary }}>
-        {label}
-      </Typography>
-      <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: fg.primary }}>
-        {value}
-      </Typography>
-    </Stack>
   );
 }

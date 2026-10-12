@@ -1,15 +1,15 @@
 // @ts-nocheck
 import { useState } from "react";
-import { Box, Stack, Typography, IconButton } from "@mui/material";
+import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import {
-  Heart24Regular,
-  Heart24Filled,
-  Star24Filled,
-  Flash20Filled,
-} from "@fluentui/react-icons";
+
 import { useColor } from "@/contexts/color";
 import { radiusTokens } from "@/lib/theme";
+import TetyhubExpress from "./TetyhubExpress";
+import ProductListingCardPart3 from "./ProductListingCardPart3";
+import ProductListingCardPart2 from "./ProductListingCardPart2";
+import FreeShipping from "./FreeShipping";
+import ProductListingCardPart1 from "./ProductListingCardPart1";
 
 export default function ProductListingCard({ product }) {
   const { bg, fg, border, main } = useColor();
@@ -49,194 +49,15 @@ export default function ProductListingCard({ product }) {
         "&:hover .plc-img": { transform: "scale(1.07)" },
       }}
     >
-      {discount && (
-        <Box
-          sx={{
-            position: "absolute",
-            top: { xs: 7, sm: 10 },
-            left: { xs: 7, sm: 10 },
-            zIndex: 2,
-            px: { xs: 0.8, sm: 1 },
-            py: 0.3,
-            borderRadius: radiusTokens.sm,
-            background: "linear-gradient(135deg, #ef4444, #f97316)",
-          }}
-        >
-          <Typography
-            sx={{ fontSize: { xs: 9, sm: 10 }, fontWeight: 800, color: "#fff" }}
-          >
-            -{discount}%
-          </Typography>
-        </Box>
-      )}
+      <ProductListingCardPart1 discount={discount} />
 
-      {product.free_shipping && (
-        <Box
-          sx={{
-            position: "absolute",
-            top: { xs: discount ? 30 : 7, sm: discount ? 36 : 10 },
-            left: { xs: 7, sm: 10 },
-            zIndex: 2,
-            px: { xs: 0.8, sm: 1 },
-            py: 0.25,
-            borderRadius: radiusTokens.sm,
-            backgroundColor: main.primary,
-          }}
-        >
-          <Typography
-            sx={{
-              fontSize: { xs: 8.5, sm: 9.5 },
-              fontWeight: 700,
-              color: "#fff",
-            }}
-          >
-            Free Shipping
-          </Typography>
-        </Box>
-      )}
+      <FreeShipping discount={discount} main={main} product={product} />
 
-      <IconButton
-        size="small"
-        onClick={(e) => {
-          e.stopPropagation();
-          setWishlisted((w) => !w);
-          // No wishlist endpoint in the collection yet — this is local-only
-          // for now. Send me that route when it exists and I'll wire it up.
-        }}
-        sx={{
-          position: "absolute",
-          top: { xs: 4, sm: 6 },
-          right: { xs: 4, sm: 6 },
-          zIndex: 2,
-          width: { xs: 30, sm: 32 },
-          height: { xs: 30, sm: 32 },
-          backgroundColor: "rgba(255,255,255,0.85)",
-          "&:hover": { backgroundColor: "#fff" },
-        }}
-      >
-        {wishlisted ? (
-          <Heart24Filled style={{ fontSize: 16, color: "#ef4444" }} />
-        ) : (
-          <Heart24Regular style={{ fontSize: 16, color: "#111" }} />
-        )}
-      </IconButton>
+      <ProductListingCardPart2 setWishlisted={setWishlisted} wishlisted={wishlisted} />
 
-      <Box
-        sx={{
-          height: { xs: 128, sm: 160 },
-          overflow: "hidden",
-          backgroundColor: "#fff",
-        }}
-      >
-        <Box
-          component="img"
-          className="plc-img"
-          src={image}
-          alt={product.name}
-          loading="lazy"
-          sx={{
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            display: "block",
-            transition: "transform 0.4s ease",
-          }}
-        />
-      </Box>
+      <ProductListingCardPart3 image={image} product={product} />
 
-      <Stack gap={{ xs: 0.5, sm: 0.6 }} sx={{ p: { xs: 1.1, sm: 1.5 } }}>
-        <Typography
-          sx={{
-            fontFamily: "Poppins",
-            fontSize: { xs: 12, sm: 13 },
-            color: fg.primary,
-            lineHeight: 1.3,
-            height: { xs: 31, sm: 34 },
-            overflow: "hidden",
-          }}
-        >
-          {product.name}
-        </Typography>
-
-        <Stack direction="row" alignItems="baseline" gap={0.8}>
-          <Typography
-            sx={{
-              fontFamily: "Poppins",
-              fontSize: { xs: 14.5, sm: 16 },
-              fontWeight: 800,
-              color: fg.primary,
-            }}
-          >
-            ₦{price.toLocaleString()}
-          </Typography>
-        </Stack>
-        {originalPrice && (
-          <Stack
-            direction="row"
-            alignItems="center"
-            gap={0.8}
-            sx={{ mt: -0.6 }}
-          >
-            <Typography
-              sx={{
-                fontFamily: "Poppins",
-                fontSize: { xs: 11, sm: 12 },
-                color: fg.tertiary,
-                textDecoration: "line-through",
-              }}
-            >
-              ₦{originalPrice.toLocaleString()}
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: "Poppins",
-                fontSize: { xs: 10.5, sm: 11 },
-                fontWeight: 700,
-                color: "#f97316",
-              }}
-            >
-              -{discount}%
-            </Typography>
-          </Stack>
-        )}
-
-        <Stack direction="row" alignItems="center" gap={0.4} flexWrap="wrap">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star24Filled
-              key={i}
-              style={{
-                fontSize: 12,
-                color: i < Math.round(rating) ? "#f5a623" : "#d1d5db",
-              }}
-            />
-          ))}
-          <Typography
-            sx={{
-              fontFamily: "Poppins",
-              fontSize: { xs: 10.5, sm: 11 },
-              color: fg.tertiary,
-            }}
-          >
-            ({ratingCount.toLocaleString()})
-          </Typography>
-        </Stack>
-
-        {product.is_featured && (
-          <Stack direction="row" alignItems="center" gap={0.4} sx={{ mt: 0.3 }}>
-            <Flash20Filled style={{ fontSize: 12, color: main.primary }} />
-            <Typography
-              sx={{
-                fontFamily: "Poppins",
-                fontSize: { xs: 10, sm: 10.5 },
-                fontWeight: 700,
-                color: main.primary,
-              }}
-            >
-              TETYHUB EXPRESS
-            </Typography>
-          </Stack>
-        )}
-      </Stack>
+      <TetyhubExpress discount={discount} fg={fg} main={main} originalPrice={originalPrice} price={price} product={product} rating={rating} ratingCount={ratingCount} />
     </Box>
   );
 }

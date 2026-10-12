@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Drawer, useTheme, useMediaQuery } from "@mui/material";
 import { useColor } from "@/contexts/color";
-import { spacingTokens } from "@/lib/theme";
+
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { Outlet } from "react-router-dom";
@@ -27,8 +27,7 @@ export default function DashboardLayout() {
           sx={{
             flexShrink: 0,
             height: "100vh",
-            borderRight: `1px solid ${border.primary}`,
-            backgroundColor: bg.secondary,
+            backgroundColor: bg.sidebar,
             overflowY: "auto",
           }}
         >
@@ -46,8 +45,8 @@ export default function DashboardLayout() {
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               boxShadow: "none !important",
-              borderRight: `1px solid ${border.primary}`,
-              backgroundColor: bg.secondary,
+              border: "none",
+              backgroundColor: bg.sidebar,
             },
           }}
         >
@@ -75,7 +74,7 @@ export default function DashboardLayout() {
             flexGrow: 1,
             overflowY: "auto",
             overflowX: "hidden",
-            p: spacingTokens.md,
+            p: { xs: 2, md: 3.5 },
             boxSizing: "border-box",
             backgroundColor: bg.dashboard,
           }}

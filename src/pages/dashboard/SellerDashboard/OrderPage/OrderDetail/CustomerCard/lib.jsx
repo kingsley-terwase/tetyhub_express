@@ -3,6 +3,7 @@ import { useColor } from "@/contexts/color";
 import { EditRegular } from "@fluentui/react-icons";
 import { IconButton, Stack } from "@mui/material";
 
+import { palette } from "@/lib/theme";
 export const MOCK_CUSTOMER = {
   name: "Svetoslava Panayotova",
   email: "you@example.com",
@@ -10,7 +11,7 @@ export const MOCK_CUSTOMER = {
   ip: "94.155.40.227",
   orders: 11,
   initials: "SP",
-  avatarColor: "#22c55e",
+  avatarColor: palette.success,
   blacklisted: false,
   delivery: {
     method: "Speedy · Delivery to office",

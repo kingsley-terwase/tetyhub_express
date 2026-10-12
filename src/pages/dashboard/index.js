@@ -22,3 +22,7 @@ export { default as PromotionsPage } from "./SellerDashboard/PromotionsPage";
 export { default as ReviewsPage } from "./SellerDashboard/ReviewsPage";
 export { default as SellerSettingsPage } from "./SellerDashboard/SellerSettingsPage";
 export { default as AdminRolesPage } from "./AdminDashboard/AdminRoles";
+export { default as BookingsPage } from "./SellerDashboard/BookingsPage";
+export { default as WalletPage } from "./SellerDashboard/WalletPage";
+export { default as DisputesPage } from "./SellerDashboard/DisputesPage";
+export { default as VerificationPage } from "./SellerDashboard/VerificationPage";

@@ -1,68 +1,15 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { Box, Stack, Typography, TextField, Button, InputAdornment } from "@mui/material";
-import {
-    CheckmarkCircle24Filled,
-    ErrorCircle24Filled,
-    Mail24Regular,
-} from "@fluentui/react-icons";
-import { useColor } from "@/contexts/color";
-import { radiusTokens } from "@/lib/theme";
-import { useReveal } from "../../HomePage/Hooks";
-import AuthLeftPanel from "../AuthLeftPanel";
-import { useVerifyEmail, useResendVerification } from "@/Hooks/auth";
-import AppLoader from "@/Utils/AppLoader";
 
-const FONT = "Poppins";
+import { radiusTokens, palette } from "@/lib/theme";
+import { Stack, Box, Typography, Button, TextField, InputAdornment } from "@mui/material";
+import AuthLeftPanel from "../AuthLeftPanel";
+import AppLoader from "@/Utils/AppLoader";
+import { CheckmarkCircle24Filled, ErrorCircle24Filled, Mail24Regular } from "@fluentui/react-icons";
+import { FONT } from "./data";
+import { useVerifyEmailPage } from "./useVerifyEmailPage";
 
 export default function VerifyEmailPage() {
-    const { fg, border, main } = useColor();
-    const form = useReveal();
-    const navigate = useNavigate();
-    const [searchParams] = useSearchParams();
-
-    const { verifyEmail, loading: verifying } = useVerifyEmail();
-    const { resendVerification, loading: resending } = useResendVerification();
-
-    // "checking" | "success" | "error" | "idle" (no link params — direct visit)
-    const [status, setStatus] = useState("checking");
-    const [email, setEmail] = useState(searchParams.get("email") || "");
-    const [resent, setResent] = useState(false);
-
-    useEffect(() => {
-        const urlEmail = searchParams.get("email");
-        const urlToken = searchParams.get("token");
-
-        if (!urlEmail || !urlToken) {
-            setStatus("idle");
-            return;
-        }
-
-        (async () => {
-            const result = await verifyEmail({ email: urlEmail, token: urlToken });
-            setStatus(result.success ? "success" : "error");
-        })();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    const handleResend = async (e) => {
-        e.preventDefault();
-        if (!email) return;
-        const result = await resendVerification(email);
-        if (result.success) setResent(true);
-    };
-
-    const inputSx = {
-        "& .MuiOutlinedInput-root": {
-            fontFamily: FONT,
-            borderRadius: radiusTokens.md,
-            color: fg.primary,
-            "& fieldset": { borderColor: border.primary },
-            "&:hover fieldset": { borderColor: main.primary },
-            "&.Mui-focused fieldset": { borderColor: main.primary },
-        },
-    };
+  const { email, fg, form, handleResend, inputSx, main, navigate, resending, resent, setEmail, status, verifying } = useVerifyEmailPage();
 
     return (
         <Stack direction="row" sx={{ minHeight: "100vh", backgroundColor: "background.default" }}>
@@ -75,7 +22,7 @@ export default function VerifyEmailPage() {
                     {/* SUCCESS */}
                     {status === "success" && (
                         <Stack alignItems="center" gap={1.6} sx={{ textAlign: "center" }}>
-                            <CheckmarkCircle24Filled style={{ fontSize: 48, color: "#22C55E" }} />
+                            <CheckmarkCircle24Filled style={{ fontSize: 48, color: palette.success }} />
                             <Typography sx={{ fontFamily: FONT, fontSize: 22, fontWeight: 800, color: fg.primary }}>
                                 Email verified
                             </Typography>
@@ -106,7 +53,7 @@ export default function VerifyEmailPage() {
                         <Stack gap={2}>
                             <Stack alignItems="center" gap={1.2} sx={{ textAlign: "center", mb: 1 }}>
                                 {status === "error" && (
-                                    <ErrorCircle24Filled style={{ fontSize: 44, color: "#EF4444" }} />
+                                    <ErrorCircle24Filled style={{ fontSize: 44, color: palette.danger }} />
                                 )}
                                 <Typography sx={{ fontFamily: FONT, fontSize: 20, fontWeight: 800, color: fg.primary }}>
                                     {status === "error" ? "That link didn't work" : "Verify your email"}

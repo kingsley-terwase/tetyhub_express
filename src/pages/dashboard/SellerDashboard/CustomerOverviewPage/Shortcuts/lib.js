@@ -6,21 +6,22 @@ import {
   DocumentFolderRegular,
   FormRegular,
 } from "@fluentui/react-icons";
+import { palette } from "@/lib/theme";
 export const shortcuts = [
   {
     label: "CRM",
     path: "",
     icon: PeopleTeamRegular,
-    color: "#05970F",
+    color: palette.success,
   },
   { label: "Sales", path: "/crm", icon: DataPieRegular, color: "#0A62C7" },
   {
     label: "Projects",
     path: "/projects",
     icon: ProjectionScreenTextSparkleRegular,
-    color: "#FF0004",
+    color: palette.danger,
   },
   { label: "Files", color: "#2C3891", path: "/files", icon: DocumentFolderRegular },
   { label: "Forms", color: "#3B009D", path: "/forms", icon: FormRegular },
-  { label: "Automation", color: "#F1592A", path: "/automation", icon: WrenchSettingsRegular },
+  { label: "Automation", color: palette.accent, path: "/automation", icon: WrenchSettingsRegular },
 ];

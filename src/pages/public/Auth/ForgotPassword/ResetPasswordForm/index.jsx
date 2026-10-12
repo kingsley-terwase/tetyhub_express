@@ -1,12 +1,14 @@
 // @ts-nocheck
 import { useState } from "react";
-import { Box, Stack, Typography, TextField, Button, InputAdornment } from "@mui/material";
-import { LockClosed24Regular, Eye24Regular, EyeOff24Regular, CheckmarkCircle24Filled } from "@fluentui/react-icons";
+import { Stack, Typography } from "@mui/material";
+
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useColor } from "@/contexts/color";
 import { radiusTokens, typefaces } from "@/lib/theme";
 import { useResetPassword } from "@/Hooks/auth";
 import AppLoader from "@/Utils/AppLoader";
+import NewPassword from "./NewPassword";
+import PasswordUpdated from "./PasswordUpdated";
 
 export default function ResetPasswordForm() {
     const { fg, border, main } = useColor();
@@ -62,30 +64,7 @@ export default function ResetPasswordForm() {
 
     if (done) {
         return (
-            <Stack alignItems="center" gap={1.6} sx={{ py: 2, textAlign: "center" }}>
-                <CheckmarkCircle24Filled style={{ fontSize: 40, color: main.primary }} />
-                <Typography sx={{ fontFamily: typefaces.primary, fontSize: 15, fontWeight: 700, color: fg.primary }}>
-                    Password updated
-                </Typography>
-                <Typography sx={{ fontFamily: typefaces.primary, fontSize: 13, color: fg.secondary, maxWidth: 320 }}>
-                    Your password has been reset. You can now sign in with your new password.
-                </Typography>
-                <Button
-                    onClick={() => navigate("/login")}
-                    variant="contained"
-                    sx={{
-                        mt: 1,
-                        backgroundColor: main.primary,
-                        borderRadius: radiusTokens.md,
-                        textTransform: "none",
-                        fontFamily: typefaces.primary,
-                        fontWeight: 700,
-                        px: 3,
-                    }}
-                >
-                    Go to sign in
-                </Button>
-            </Stack>
+            <PasswordUpdated fg={fg} main={main} navigate={navigate} />
         );
     }
 
@@ -93,74 +72,7 @@ export default function ResetPasswordForm() {
         <>
             <AppLoader show={loading} tagline="Updating your password..." />
 
-            <Box component="form" onSubmit={handleSubmit}>
-                <Stack gap={2}>
-                    <Box>
-                        <Typography sx={{ fontFamily: typefaces.primary, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: fg.secondary, mb: 0.6 }}>
-                            NEW PASSWORD
-                        </Typography>
-                        <TextField
-                            fullWidth
-                            type={showPassword ? "text" : "password"}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="At least 8 characters"
-                            sx={inputSx}
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <LockClosed24Regular style={{ fontSize: 17, color: fg.primary }} />
-                                    </InputAdornment>
-                                ),
-                                endAdornment: (
-                                    <Box onClick={() => setShowPassword((s) => !s)} sx={{ cursor: "pointer", display: "flex", color: fg.primary }}>
-                                        {showPassword ? <EyeOff24Regular style={{ fontSize: 18 }} /> : <Eye24Regular style={{ fontSize: 18 }} />}
-                                    </Box>
-                                ),
-                            }}
-                        />
-                    </Box>
-
-                    <Box>
-                        <Typography sx={{ fontFamily: typefaces.primary, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: fg.secondary, mb: 0.6 }}>
-                            CONFIRM PASSWORD
-                        </Typography>
-                        <TextField
-                            fullWidth
-                            type={showPassword ? "text" : "password"}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Re-enter your password"
-                            sx={inputSx}
-                        />
-                        {confirmPassword && password !== confirmPassword && (
-                            <Typography sx={{ fontSize: 11.5, color: "#ef4444", mt: 0.5 }}>Passwords don't match</Typography>
-                        )}
-                    </Box>
-
-                    <Button
-                        fullWidth
-                        type="submit"
-                        variant="contained"
-                        size="large"
-                        disabled={loading || password.length < 8 || password !== confirmPassword}
-                        sx={{
-                            backgroundColor: main.primary,
-                            borderRadius: radiusTokens.md,
-                            textTransform: "none",
-                            fontFamily: typefaces.primary,
-                            fontWeight: 700,
-                            letterSpacing: "0.04em",
-                            py: 1.3,
-                            mt: 0.5,
-                            transition: "transform 0.2s ease, box-shadow 0.2s ease",
-                            "&:hover": { transform: "translateY(-2px)", boxShadow: `0 12px 24px -10px ${main.primary}88` },
-                        }}
-                    >
-                        RESET PASSWORD →
-                    </Button>
-                </Stack>
-            </Box>
+            <NewPassword confirmPassword={confirmPassword} fg={fg} handleSubmit={handleSubmit} inputSx={inputSx} loading={loading} main={main} password={password} setConfirmPassword={setConfirmPassword} setPassword={setPassword} setShowPassword={setShowPassword} showPassword={showPassword} />
         </>
     );
 }

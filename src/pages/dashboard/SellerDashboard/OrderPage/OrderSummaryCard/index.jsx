@@ -6,7 +6,7 @@ import {
   MoneyRegular,
 } from "@fluentui/react-icons";
 import { useColor } from "@/contexts/color";
-import { spacingTokens } from "@/lib/theme";
+import { spacingTokens, palette } from "@/lib/theme";
 import { StatCard } from "./StatCard";
 
 /**
@@ -50,7 +50,7 @@ export function OrderSummaryCards({ orders }) {
       end: shipped,
       sub: "In transit",
       icon: VehicleShipRegular,
-      iconColor: s?.info?.primary ?? "#3b82f6",
+      iconColor: s?.info?.primary ?? palette.info,
       iconBg: s?.info?.secondary ?? "#dbeafe",
       delay: 180,
     },

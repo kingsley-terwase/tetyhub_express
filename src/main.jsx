@@ -2,12 +2,16 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./styles/motion.css";
 import App from "./App.jsx";
 import { ColorProvider } from "@/contexts/color";
-import { useAuthStore } from "@/store/auth";
-import { ROLES } from "@/lib/roles";
-import AppLoader from "./Utils/AppLoader";
 
+import AppLoader from "./Utils/AppLoader";
+import { applyBrandFonts, applyBrandVariables } from "@/config/applyBrand";
+
+// Fonts + CSS variables come from src/config/brand.js (single source of truth).
+applyBrandFonts();
+applyBrandVariables(localStorage.getItem("theme") === "dark" ? "dark" : "light");
 
 function Root() {
   const [ready, setReady] = useState(false);

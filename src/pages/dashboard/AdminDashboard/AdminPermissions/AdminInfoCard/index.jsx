@@ -1,8 +1,8 @@
 // @ts-nocheck
 import { Box, Stack, Typography } from "@mui/material";
-import { radiusTokens } from "@/lib/theme";
+import { radiusTokens, palette } from "@/lib/theme";
 
-const STATUS_COLORS = { active: "#22C55E", suspended: "#EF4444", pending: "#F2A93D" };
+const STATUS_COLORS = { active: palette.success, suspended: palette.danger, pending: palette.warning };
 
 export default function AdminInfoCard({ admin, fg, bg, border, main }) {
     if (!admin) return null;

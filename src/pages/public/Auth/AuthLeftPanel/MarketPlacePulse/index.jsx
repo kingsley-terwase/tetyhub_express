@@ -2,7 +2,7 @@
 import { keyframes } from "@emotion/react";
 import { Box, Stack, Typography } from "@mui/material";
 import { useColor } from "@/contexts/color";
-import { FONT, MONO, AMBER, GREEN, FEED } from "../constants";
+import { AMBER, GREEN, FEED } from "../constants";
 import { typefaces } from "@/lib/theme";
 
 const scrollUp = keyframes`

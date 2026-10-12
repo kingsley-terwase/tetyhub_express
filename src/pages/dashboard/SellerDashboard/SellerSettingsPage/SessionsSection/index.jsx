@@ -5,6 +5,7 @@ import { Info24Regular, DesktopRegular, DeleteRegular } from "@fluentui/react-ic
 import { SectionCard } from "../../SellerUi";
 import { useSessions, useTerminateSession } from "@/Hooks/auth";
 
+import { palette } from "@/lib/theme";
 /** Formats an ISO expiry string into something readable, e.g. "Aug 10, 2026, 9:07 PM" */
 function formatExpiry(iso) {
     try {
@@ -109,7 +110,7 @@ export default function SessionsSection({ fg, border, main }) {
                                 py: 0.7,
                                 borderRadius: 999,
                                 border: "1px solid #ef444455",
-                                color: "#ef4444",
+                                color: palette.danger,
                                 fontSize: 12,
                                 fontWeight: 700,
                                 cursor: terminating ? "default" : "pointer",

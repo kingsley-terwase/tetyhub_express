@@ -26,7 +26,7 @@ export default function BackToTopBtn() {
         sx={{
           position: "fixed",
           bottom: { xs: spacingTokens.md, md: spacingTokens.lg },
-          right: { xs: spacingTokens.md, md: spacingTokens.lg },
+          left: { xs: spacingTokens.md, md: spacingTokens.lg },
           zIndex: 40,
           width: 48,
           height: 48,

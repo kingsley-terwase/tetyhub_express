@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
+
 import {
     Dialog,
     DialogTitle,
@@ -13,53 +13,13 @@ import {
     IconButton,
 } from "@mui/material";
 import { Dismiss24Regular } from "@fluentui/react-icons";
-import { useColor } from "@/contexts/color";
-import { radiusTokens } from "@/lib/theme";
-import { useCreateAdmin, useUpdateAdmin } from "@/Hooks/admins";
 
+import { radiusTokens } from "@/lib/theme";
+
+import { useAdminFormModal } from "./useAdminFormModal";
 
 export default function AdminFormModal({ open, onClose, onSaved, editingAdmin }) {
-    const { fg, border, main } = useColor();
-    const { createAdmin, loading: creating } = useCreateAdmin();
-    const { updateAdmin, loading: updating } = useUpdateAdmin();
-
-    const [firstname, setFirstname] = useState("");
-    const [lastname, setLastname] = useState("");
-    const [email, setEmail] = useState("");
-    const [phone, setPhone] = useState("");
-
-    const isEditing = Boolean(editingAdmin);
-    const loading = creating || updating;
-
-    useEffect(() => {
-        if (open) {
-            setFirstname(editingAdmin?.firstname || "");
-            setLastname(editingAdmin?.lastname || "");
-            setEmail(editingAdmin?.email || "");
-            setPhone(editingAdmin?.phone || "");
-        }
-    }, [open, editingAdmin]);
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        const result = isEditing
-            ? await updateAdmin(editingAdmin.admin_id, { firstname, lastname, phone })
-            : await createAdmin({ firstname, lastname, email, phone });
-
-        if (result.success) {
-            onSaved?.();
-            onClose();
-        }
-    };
-
-    const fieldSx = {
-        border: `1px solid ${border.primary}`,
-        borderRadius: radiusTokens.sm ?? 8,
-        px: 1.4,
-        py: 1,
-        mt: 0.3,
-    };
+  const { email, fg, fieldSx, firstname, handleSubmit, isEditing, lastname, loading, main, phone, setEmail, setFirstname, setLastname, setPhone } = useAdminFormModal({ open, onClose, onSaved, editingAdmin });
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">

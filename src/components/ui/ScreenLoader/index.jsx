@@ -33,7 +33,7 @@ export default function ScreenLoader({ open = false, message }) {
         gap: spacingTokens.md,
       }}
     >
-      <Box component="img" src="/logo-icon.png" height="30px" />
+      <Box component="img" src="/tetyhub-logo.png" height="30px" />
       <PulseLoader loading={open} size={14} color={main.primary} />
       {message && <Typography variant="caption">{message}</Typography>}
     </Box>

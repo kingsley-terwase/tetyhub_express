@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useState } from "react";
 import { Box, Stack, Typography, TextField, Button, InputAdornment } from "@mui/material";
-import { Mail24Regular, CheckmarkCircle24Filled, CheckmarkCircleFilled } from "@fluentui/react-icons";
+import { Mail24Regular, CheckmarkCircleFilled } from "@fluentui/react-icons";
 import { useColor } from "@/contexts/color";
 import { radiusTokens, typefaces } from "@/lib/theme";
 import { useForgotPassword, useResendVerification } from "@/Hooks/auth";

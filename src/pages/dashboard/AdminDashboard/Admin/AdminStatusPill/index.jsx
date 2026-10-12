@@ -1,10 +1,11 @@
 // @ts-nocheck
 import { Box, Typography } from "@mui/material";
 
+import { palette } from "@/lib/theme";
 const STATUS_COLORS = {
-  active: "#22C55E",
-  pending: "#F2A93D",
-  suspended: "#EF4444",
+  active: palette.success,
+  pending: palette.warning,
+  suspended: palette.danger,
   revoked: "#94A3B8",
 };
 

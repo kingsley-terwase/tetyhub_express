@@ -1,60 +1,10 @@
-import { useState } from "react";
-import { Box, Stack, Typography, Chip, Select, MenuItem } from "@mui/material";
-import { HistoryRegular, CheckmarkCircleFilled } from "@fluentui/react-icons";
-import Section from "../Section";
 import { useColor } from "@/contexts/color";
-
-const HISTORY = [
-  {
-    id: 1,
-    title: "Order Created",
-    date: "21 Sep, 2022 at 4:49",
-    done: true,
-    tags: [],
-  },
-  {
-    id: 2,
-    title: "Order status was changed to",
-    date: null,
-    done: false,
-    status: "Quick Buy",
-    tags: [
-      { label: "New", color: "#22c55e" },
-      { label: "Quick Buy", color: "#0e69bf" },
-    ],
-    tagDate: "13 Sep, 2022 at 8:58",
-  },
-];
-
-const STATUS_OPTIONS = [
-  "Quick Buy",
-  "Processing",
-  "Shipped",
-  "Delivered",
-  "Cancelled",
-];
-
-// @ts-ignore
-const StatusTag = ({ label, color }) => (
-  <Chip
-    label={label}
-    size="small"
-    sx={{
-      backgroundColor: color,
-      color: "#fff",
-      fontWeight: 700,
-      fontSize: 11,
-      height: 20,
-      borderRadius: "4px",
-      border: "none",
-      "&:hover": {
-        backgroundColor: color,
-        filter: "brightness(0.9)",
-      },
-      "& .MuiChip-label": { px: 1 },
-    }}
-  />
-);
+import { useState } from "react";
+import Section from "../Section";
+import { HistoryRegular, CheckmarkCircleFilled } from "@fluentui/react-icons";
+import { Stack, Box, Typography, Select, MenuItem } from "@mui/material";
+import { HISTORY, STATUS_OPTIONS } from "./data";
+import StatusTag from "./StatusTag";
 
 export default function OrderHistory({
   history = HISTORY,

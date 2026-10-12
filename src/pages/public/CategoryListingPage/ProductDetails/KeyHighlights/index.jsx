@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { Box, Stack, Typography } from "@mui/material";
 import { CheckmarkCircle24Filled } from "@fluentui/react-icons";
-import { spacingTokens, radiusTokens } from "@/lib/theme";
+import { spacingTokens, radiusTokens, typefaces } from "@/lib/theme";
 
 const MAX_HIGHLIGHTS = 14;
 
@@ -29,7 +29,7 @@ export default function KeyHighlights({ product, fg, border, main, bg }) {
     >
       <Typography
         sx={{
-          fontFamily: "Poppins",
+          fontFamily: typefaces.primary,
           fontSize: { xs: 11.5, sm: 12.5 },
           fontWeight: 700,
           color: fg.secondary,
@@ -67,7 +67,7 @@ export default function KeyHighlights({ product, fg, border, main, bg }) {
             />
             <Typography
               sx={{
-                fontFamily: "Poppins",
+                fontFamily: typefaces.primary,
                 fontSize: { xs: 12.5, sm: 13.5 },
                 color: fg.primary,
                 lineHeight: 1.5,

@@ -43,7 +43,7 @@ export default function AdminRolesPage() {
                         Admin Roles
                     </Typography>
                     <Typography sx={{ fontSize: 13, color: fg.secondary, mt: 0.4 }}>
-                        Define the admin role types available on TETYHUB and what each one is for.
+                        Define the admin role types available on TetyHub and what each one is for.
                     </Typography>
                 </Box>
 

@@ -1,12 +1,13 @@
 // @ts-nocheck
 import { keyframes } from "@emotion/react";
 import { Box, Stack, Typography } from "@mui/material";
-import { ArrowLeft24Regular, ArrowLeftRegular, ArrowMaximizeTopLeftBottomRight16Filled, ArrowUpFilled, ArrowWrapUpToDown20Filled, Home24Regular, ShoppingBag24Filled, ShoppingBagFilled } from "@fluentui/react-icons";
+import { ArrowLeftRegular, ArrowUpFilled, ShoppingBagFilled } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 import { useColor } from "@/contexts/color";
 
-const FONT = "Poppins";
-const AMBER = "#F2A93D";
+import { palette, typefaces } from "@/lib/theme";
+const FONT = typefaces.primary;
+const AMBER = palette.warning;
 
 const floatY = keyframes`WSSSS
   0%, 100% { transform: translateY(0) rotate(-6deg); }

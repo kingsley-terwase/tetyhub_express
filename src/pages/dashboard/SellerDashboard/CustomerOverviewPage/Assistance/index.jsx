@@ -1,4 +1,4 @@
-import { radiusTokens, spacingTokens } from "@/lib/theme";
+import { radiusTokens, spacingTokens, palette } from "@/lib/theme";
 import {
   CircleSparkleRegular,
   DocumentOnePageSparkleRegular,
@@ -13,8 +13,8 @@ import useColor from "@/contexts/color/useColor";
 
 const suggestions = [
   { label: "Text Assistance", icon: DocumentOnePageSparkleRegular, color: "#7DBBFF" },
-  { label: "Process Automation", icon: SettingsCogMultipleRegular, color: "#F1592A" },
-  { label: "Schedule Optimization", icon: CircleSparkleRegular, color: "#22C55E" },
+  { label: "Process Automation", icon: SettingsCogMultipleRegular, color: palette.accent },
+  { label: "Schedule Optimization", icon: CircleSparkleRegular, color: palette.success },
   { label: "Smart Response", icon: FlowSparkleRegular, color: "#3B009D" },
 ];
 

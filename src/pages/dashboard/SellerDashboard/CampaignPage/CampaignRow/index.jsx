@@ -16,8 +16,9 @@ import {
 import { useColor } from "@/contexts/color";
 import { StatusChip } from "@/components/shared/index.js";
 
+import { palette } from "@/lib/theme";
 /** @type {Record<string, string>} */
-const typeColors = { Email: "#6366f1", SMS: "#ec4899", Push: "#14b8a6" };
+const typeColors = { Email: palette.primary, SMS: palette.violet, Push: palette.success };
 
 /**
  * @param {{

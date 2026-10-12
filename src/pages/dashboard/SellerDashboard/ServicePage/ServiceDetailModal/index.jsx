@@ -5,7 +5,8 @@ import { Dismiss24Regular } from "@fluentui/react-icons";
 import { useColor } from "@/contexts/color";
 import { useServiceDetail } from "@/Hooks/services";
 
-const GREEN = "#22C55E";
+import { palette } from "@/lib/theme";
+const GREEN = palette.success;
 const GRAY = "#94A3B8";
 
 function formatDate(iso) {

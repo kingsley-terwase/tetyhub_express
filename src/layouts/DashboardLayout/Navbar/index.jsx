@@ -37,7 +37,7 @@ export default function Navbar({ onToggle }) {
       sx={{
         position: "sticky",
         top: 0,
-        backgroundColor: bg.tertiary,
+        backgroundColor: bg.dashboard,
         borderBottom: `1px solid ${border.primary}`,
         height: dashboardNavHeight,
         display: "flex",

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useEffect, useState } from "react";
+
 import {
     Dialog,
     DialogTitle,
@@ -14,57 +14,15 @@ import {
     IconButton,
 } from "@mui/material";
 import { Dismiss24Regular } from "@fluentui/react-icons";
-import { useColor } from "@/contexts/color";
+
 import { radiusTokens } from "@/lib/theme";
-import { useCreateSubcategory, useUpdateSubcategory } from "@/Hooks/sub_categories";
+
 import CategorySelect from "../CategorySelect";
 import ImageUploadField from "../../CategoriesPage/CategoryFormModal/ImageUploadField";
-
+import { useSubcategoryFormModal } from "./useSubcategoryFormModal";
 
 export default function SubcategoryFormModal({ open, onClose, onSaved, editingSubcategory }) {
-    const { fg, border, main } = useColor();
-    const { createSubcategory, loading: creating } = useCreateSubcategory();
-    const { updateSubcategory, loading: updating } = useUpdateSubcategory();
-
-    const [name, setName] = useState("");
-    const [categoryId, setCategoryId] = useState("");
-    const [description, setDescription] = useState("");
-    const [status, setStatus] = useState(true);
-    const [imageFile, setImageFile] = useState(null);
-
-    const isEditing = Boolean(editingSubcategory);
-    const loading = creating || updating;
-
-    useEffect(() => {
-        if (open) {
-            setName(editingSubcategory?.name || "");
-            setCategoryId(editingSubcategory?.category_id || "");
-            setDescription(editingSubcategory?.description || "");
-            setStatus(editingSubcategory?.status ?? true);
-            setImageFile(null);
-        }
-    }, [open, editingSubcategory]);
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        const result = isEditing
-            ? await updateSubcategory(editingSubcategory.id, { name, category_id: categoryId, description, status, imageFile })
-            : await createSubcategory({ name, category_id: categoryId, description, imageFile });
-
-        if (result.success) {
-            onSaved?.();
-            onClose();
-        }
-    };
-
-    const fieldSx = {
-        border: `1px solid ${border.primary}`,
-        borderRadius: radiusTokens.sm ?? 8,
-        px: 1.4,
-        py: 1,
-        mt: 0.3,
-    };
+  const { border, categoryId, description, fg, fieldSx, handleSubmit, imageFile, isEditing, loading, main, name, setCategoryId, setDescription, setImageFile, setName, setStatus, status } = useSubcategoryFormModal({ open, onClose, onSaved, editingSubcategory });
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">

@@ -8,7 +8,7 @@ const ROWS = [
     { key: "message", label: "New messages", hint: "Alert when a buyer sends you a message." },
     { key: "review", label: "New reviews", hint: "Get notified when a buyer leaves a review." },
     { key: "payout", label: "Payout completed", hint: "Confirmation once a withdrawal lands in your account." },
-    { key: "promo", label: "TETYHUB tips & promos", hint: "Occasional tips on growing your store." },
+    { key: "promo", label: "TetyHub tips & promos", hint: "Occasional tips on growing your store." },
 ];
 
 export default function NotificationsSection({ fg, border, main }) {

@@ -4,7 +4,7 @@ import {
   TextBulletListSquare24Regular,
   CommentMultiple24Regular,
 } from "@fluentui/react-icons";
-import { radiusTokens } from "@/lib/theme";
+import { radiusTokens, typefaces } from "@/lib/theme";
 
 const NAV_ITEMS = [
   { key: "description", label: "Product details", icon: Document24Regular },
@@ -72,7 +72,7 @@ export default function ProductInfoSidebarNav({
             />
             <Typography
               sx={{
-                fontFamily: "Poppins",
+                fontFamily: typefaces.primary,
                 fontSize: 13,
                 fontWeight: isActive ? 700 : 500,
                 color: isActive ? main.primary : fg.primary,

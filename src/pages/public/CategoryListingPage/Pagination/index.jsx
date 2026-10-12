@@ -5,7 +5,7 @@ import {
   ChevronRight16Regular,
 } from "@fluentui/react-icons";
 import { useColor } from "@/contexts/color";
-import { radiusTokens } from "@/lib/theme";
+import { radiusTokens, typefaces } from "@/lib/theme";
 
 export default function Pagination({ page, totalPages, onChange }) {
   const { fg, border, main } = useColor();
@@ -30,7 +30,7 @@ export default function Pagination({ page, totalPages, onChange }) {
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radiusTokens.sm,
-    fontFamily: "Poppins",
+    fontFamily: typefaces.primary,
     fontSize: 12.5,
     fontWeight: active ? 700 : 500,
     color: active ? "#fff" : fg.secondary,

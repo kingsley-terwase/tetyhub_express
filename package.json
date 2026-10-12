@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:length": "node scripts/check-file-length.mjs",
+    "check:imports": "node scripts/check-imports.cjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -1,5 +1,24 @@
+/* All --th-* tokens (colours, fonts, radius) are published from
+   src/config/brand.js by src/config/applyBrand.js before first render.
+   Do not hard-code brand values in this file. */
 :root {
-  --typeface: "Inter";
+  --typeface: var(--th-font-body, system-ui, sans-serif);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--th-primary) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--th-primary);
+  outline-offset: 2px;
 }
 
 .notification-container {
@@ -110,89 +129,89 @@
 /* SUCCESS */
 
 .notification-success {
-  background: #d4f7e0;
+  background: color-mix(in srgb, var(--th-success) 14%, var(--th-card, #fff));
 }
 
 .notification-icon-success {
-  color: #00a846;
+  color: var(--th-success);
 }
 
 .notification-tag-success {
-  color: #00873a;
+  color: var(--th-success);
 }
 
 .notification-success .notification-message {
-  color: #052e16;
+  color: var(--th-text, #111);
 }
 
 .notification-success .notification-close {
-  color: #00a846;
+  color: var(--th-success);
 }
 
 /* ERROR */
 
 .notification-error {
-  background: #ffe4e4;
+  background: color-mix(in srgb, var(--th-danger) 14%, var(--th-card, #fff));
 }
 
 .notification-icon-error {
-  color: #e8000d;
+  color: var(--th-danger);
 }
 
 .notification-tag-error {
-  color: #c40009;
+  color: var(--th-danger);
 }
 
 .notification-error .notification-message {
-  color: #2d0304;
+  color: var(--th-text, #111);
 }
 
 .notification-error .notification-close {
-  color: #e8000d;
+  color: var(--th-danger);
 }
 
 /* WARNING */
 
 .notification-warning {
-  background: #fff3c4;
+  background: color-mix(in srgb, var(--th-warning) 16%, var(--th-card, #fff));
 }
 
 .notification-icon-warning {
-  color: #d08000;
+  color: var(--th-warning);
 }
 
 .notification-tag-warning {
-  color: #a86500;
+  color: var(--th-warning);
 }
 
 .notification-warning .notification-message {
-  color: #2e1a00;
+  color: var(--th-text, #111);
 }
 
 .notification-warning .notification-close {
-  color: #d08000;
+  color: var(--th-warning);
 }
 
 /* INFO */
 
 .notification-info {
-  background: #dceeff;
+  background: color-mix(in srgb, var(--th-info) 14%, var(--th-card, #fff));
 }
 
 .notification-icon-info {
-  color: #006ce0;
+  color: var(--th-info);
 }
 
 .notification-tag-info {
-  color: #0056b8;
+  color: var(--th-info);
 }
 
 .notification-info .notification-message {
-  color: #021428;
+  color: var(--th-text, #111);
 }
 
 .notification-info .notification-close {
-  color: #006ce0;
+  color: var(--th-info);
 }
 
 

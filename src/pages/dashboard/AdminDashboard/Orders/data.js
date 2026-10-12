@@ -1,0 +1,76 @@
+// @ts-nocheck
+// ---- Mock orders — replace with a real paginated query ----
+export const ORDERS = [
+  {
+    id: "TH-402911",
+    customer: "Amaka Obi",
+    seller: "SparkleCo",
+    items: "Window cleaning + oven add-on",
+    amount: 16500,
+    date: "6 Aug 2026",
+    status: "completed",
+  },
+  {
+    id: "TH-402910",
+    customer: "Bayo Adewale",
+    seller: "Studio Nine",
+    items: "Logo & brand identity design",
+    amount: 45000,
+    date: "6 Aug 2026",
+    status: "in_progress",
+  },
+  {
+    id: "TH-402909",
+    customer: "Chiamaka Nwosu",
+    seller: "FixIt Pros",
+    items: "Plumbing repair",
+    amount: 8000,
+    date: "5 Aug 2026",
+    status: "disputed",
+  },
+  {
+    id: "TH-402908",
+    customer: "David Eze",
+    seller: "GreenThumb",
+    items: "Garden landscaping",
+    amount: 22000,
+    date: "5 Aug 2026",
+    status: "confirmed",
+  },
+  {
+    id: "TH-402907",
+    customer: "Fatima Bello",
+    seller: "Kaduna Kitchens",
+    items: "Small chops (100 pcs)",
+    amount: 30000,
+    date: "4 Aug 2026",
+    status: "completed",
+  },
+  {
+    id: "TH-402906",
+    customer: "Grace Effiong",
+    seller: "Naija Cleaners",
+    items: "Full apartment deep clean",
+    amount: 18000,
+    date: "4 Aug 2026",
+    status: "cancelled",
+  },
+  {
+    id: "TH-402905",
+    customer: "Ibrahim Sule",
+    seller: "QuickFix Autos",
+    items: "Brake pad replacement",
+    amount: 26500,
+    date: "3 Aug 2026",
+    status: "pending",
+  },
+];
+
+export const TABS = [
+  { key: "all", label: "All" },
+  { key: "pending", label: "Pending" },
+  { key: "confirmed", label: "Confirmed" },
+  { key: "in_progress", label: "In progress" },
+  { key: "completed", label: "Completed" },
+  { key: "disputed", label: "Disputed" },
+];

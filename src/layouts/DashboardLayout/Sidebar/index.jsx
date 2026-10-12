@@ -1,154 +1,45 @@
-import { Box, Stack } from "@mui/material";
-import { ArrowExitFilled } from "@fluentui/react-icons";
-import { useRef, useState } from "react";
-import { spacingTokens } from "@/lib/theme";
 import { useNavigationMenu } from "@/lib/navigation";
 import { useLocation, useNavigate } from "react-router-dom";
-import { footerHeight, headerHeight } from "./lib";
-import { useColor } from "@/contexts/color";
-import { Typography } from "@/components/ui";
-import { NavLink } from "@/components/shared";
+import { useAuthStore } from "@/store/auth";
 import { useLogout } from "@/Hooks/auth";
+import { useState } from "react";
 import AppLoader from "@/Utils/AppLoader";
 
-/** @typedef {import("@/types/global.d").NavItem} NavItemProps */
-export default function Sidebar() {
-  /** @type {React.RefObject<HTMLDivElement | null>} */
-  const navRef = useRef(null);
+import VerifiedX from "./VerifiedX";
 
+export default function Sidebar() {
   const menu = useNavigationMenu();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-
-  const { status, main } = useColor();
-
-  const [selected, setSelected] = useState(/** @type {number | null} */(null));
-
+  // @ts-ignore
+  const user = useAuthStore((s) => s.user);
   const { loading: logoutLoading, logout } = useLogout();
+  const [selected, setSelected] = useState(/** @type {number | null} */ (null));
 
-  /**
-   * @param {NavItemProps} item
-   * @param {number} index
-   */
+  const displayName =
+    user?.business_name || user?.store_name || user?.name || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || "Your store";
+
+  /** @param {import("@/types/global.d").NavItem} item @param {number} index */
   function handleNavigation(item, index) {
     if (item?.sub && item?.sub?.length > 0) {
-      setSelected((current) => (current === index ? null : index));
+      setSelected((cur) => (cur === index ? null : index));
       return;
     }
-    if (!item?.path) return;
-    navigate(item?.path);
+    if (item?.path) navigate(item.path);
   }
 
-  /** @param {NavItemProps} item */
-  function handleSubNavigatiion(item) {
-    if (!item?.path) return;
-    navigate(item?.path);
-  }
-
-  async function handleLogout() {
-    await logout();
-  }
+  const isActive = (/** @type {import("@/types/global.d").NavItem} */ item) =>
+    item.path === pathname ||
+    // nested routes (e.g. /services/new) keep their parent highlighted
+    (item.path !== "/dashboard/seller" && item.path !== "/dashboard/admin" && item.path !== "/dashboard/customer" && pathname.startsWith(`${item.path}/`)) ||
+    item?.sub?.some((s) => s.path === pathname) ||
+    false;
 
   return (
     <>
-      {logoutLoading && <AppLoader show={logoutLoading} tagline="Logging out... 🤯" progress={undefined} onHidden={undefined} />}
+      {logoutLoading && <AppLoader show={logoutLoading} tagline="Logging out…" progress={undefined} onHidden={undefined} />}
 
-
-      <Box ref={navRef} sx={{ height: "100vh" }}>
-        <Stack
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          height={headerHeight}
-        >
-          {/* <Box
-            component="img"
-            height="25px"
-            src={theme === "dark" ? "/logo-light.png" : "/logo-dark.png"}
-          ></Box> */}
-          <Typography
-            onClick={() => navigate("/")}
-            sx={{
-              fontSize: 18,
-              cursor: "pointer",  
-              fontWeight: 800,
-              letterSpacing: "0.2rem",
-              color: "#fff",
-              flexShrink: 0,
-            }}
-          >
-            TETY
-            <Box component="span" sx={{ color: main.primary }}>
-              HUB
-            </Box>
-          </Typography>
-        </Stack>
-
-        <Box
-          sx={{
-            px: spacingTokens.md,
-            height: `calc(100svh - (${headerHeight} + ${footerHeight}))`,
-            overflowY: "auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: spacingTokens.xs,
-          }}
-        >
-          {menu.map((item, index) => (
-            <Stack key={index} gap={spacingTokens.xs}>
-              <NavLink
-                nav={item}
-                active={
-                  item.path === pathname ||
-                  item?.sub?.some((subItem) => subItem.path === pathname) ||
-                  false
-                }
-                onNavigate={() => handleNavigation(item, index)}
-                subNavOpen={selected === index}
-              ></NavLink>
-
-              {item?.sub && item?.sub?.length > 0 && (
-                <Stack
-                  gap={spacingTokens.sm}
-                  sx={{
-                    maxHeight: selected === index ? "500px" : "0px",
-                    overflowY: "hidden",
-                    overflowX: "visible",
-                    transition: "max-height 0.35s ease-in-out",
-                  }}
-                >
-                  {item?.sub?.map((subItem, subIndex) => (
-                    <NavLink
-                      key={subIndex}
-                      nav={subItem}
-                      active={subItem.path === pathname}
-                      onNavigate={() => handleSubNavigatiion(subItem)}
-                      x={spacingTokens.md}
-                    ></NavLink>
-                  ))}
-                </Stack>
-              )}
-            </Stack>
-          ))}
-        </Box>
-
-        <Stack
-          direction="row"
-          display="flex"
-          alignItems="center"
-          justifyContent="end"
-          height={footerHeight}
-          px={spacingTokens.sm}
-        >
-          <ArrowExitFilled
-            color={status.error.primary}
-            fontSize={20}
-            style={{ cursor: "pointer" }}
-            onClick={handleLogout}
-          ></ArrowExitFilled>
-        </Stack>
-      </Box>
-
+      <VerifiedX displayName={displayName} handleNavigation={handleNavigation} isActive={isActive} logout={logout} menu={menu} navigate={navigate} pathname={pathname} selected={selected} />
     </>
   );
 }

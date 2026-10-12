@@ -1,214 +1,142 @@
-import { Box, Typography, Stack, IconButton } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import {
-  ChevronRight16Regular,
-  Globe24Regular,
-  ChevronDown16Regular,
+  Call24Regular,
+  Chat24Regular,
+  Location24Regular,
+  Mail24Regular,
+  ShieldCheckmark24Filled,
 } from "@fluentui/react-icons";
-import { useColor } from "@/contexts/color";
-import { spacingTokens, radius, radiusTokens } from "@/lib/theme";
-import { FOOTER_COLUMNS, BOTTOM_LINKS, SOCIAL_LINKS } from "./data";
-import FooterSearch from "./FooterSearch";
-import SocialIcon from "./SocialIcon";
+import { useNavigate } from "react-router-dom";
+import { Container, Logo } from "@/components/brand";
+import { alpha, identity, surfaces } from "@/config/brand";
+import { rules } from "@/config/platform";
+import { palette, radius, typefaces } from "@/lib/theme";
+import { FOOTER_COLUMNS } from "./data";
 
-const HEADING_FONT = "Syne";
+// The footer is a deliberate dark anchor in both modes: it uses the dark
+// sidebar surface from brand.js, so it restyles with the rest of the app.
+const BG = surfaces.dark.sidebar;
+const MUTED = "rgba(255,255,255,0.64)";
+const LINE = "rgba(255,255,255,0.09)";
 
-// Deliberately fixed dark colors, not the theme's light-mode `bg` tokens —
-// BMG's footer is a dark anchor band against an otherwise light site.
-// Swap these two constants if you add a real dark-mode palette later.
-const FOOTER_BG = "#0B1224";
-const FOOTER_BG_DEEP = "#080D1B";
-const TEXT_MUTED = "rgba(255,255,255,0.62)";
-const DIVIDER_LINE = "rgba(255,255,255,0.08)";
-
-export default function Footer() {
-  const { main } = useColor();
-
+function FooterLink({ href, children }) {
+  const navigate = useNavigate();
   return (
     <Box
-      component="footer"
-      sx={{ backgroundColor: FOOTER_BG, fontFamily: HEADING_FONT }}
+      component="a"
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        navigate(href);
+        window.scrollTo({ top: 0 });
+      }}
+      sx={{
+        color: MUTED,
+        fontSize: 14,
+        textDecoration: "none",
+        cursor: "pointer",
+        transition: "color .2s ease",
+        "&:hover": { color: "#fff" },
+      }}
     >
-      <Box
-        sx={{
-          px: { xs: spacingTokens.md, md: 4 },
-          py: 8,
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            sm: "2fr 1fr",
-            md: "1.3fr repeat(4, 1fr)",
-          },
-          gap: spacingTokens.md,
-        }}
-      >
+      {children}
+    </Box>
+  );
+}
+
+export default function Footer() {
+  const contacts = [
+    { icon: Chat24Regular, label: "WhatsApp support", href: `https://wa.me/${identity.whatsapp}` },
+    { icon: Mail24Regular, label: identity.supportEmail, href: `mailto:${identity.supportEmail}` },
+    { icon: Location24Regular, label: identity.country },
+  ];
+
+  return (
+    <Box component="footer" sx={{ backgroundColor: BG, color: "#fff", mt: 0 }}>
+      <Container sx={{ pt: { xs: 7, md: 10 }, pb: 4 }}>
         <Box
           sx={{
-            gridColumn: { xs: "1 / -1", sm: "1 / -1", md: "auto" },
-            borderRadius: { xs: radiusTokens.md, md: 0 },
-            // p: { xs: spacingTokens.md, md: 0 },
-            pr: { md: spacingTokens.lg },
-            pb: { xs: spacingTokens.lg, md: 0 },
-            mb: { xs: spacingTokens.md, md: 0 },
-            borderBottom: { xs: `1px solid ${DIVIDER_LINE}`, md: "none" },
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr 1fr", md: "1.5fr repeat(4, 1fr)" },
+            gap: { xs: 5, md: 6 },
           }}
         >
-          <Typography
-            sx={{
-              fontSize: 22,
-              fontWeight: 800,
-              letterSpacing: "0.2rem",
-              color: "#fff",
-              flexShrink: 0,
-            }}
-          >
-            TETY
-            <Box component="span" sx={{ color: main.primary }}>
-              HUB
-            </Box>
-          </Typography>
-          <Typography
-            sx={{
-              fontSize: 15,
-              color: TEXT_MUTED,
-              maxWidth: 280,
-              mb: spacingTokens.md,
-              lineHeight: 1.6,
-            }}
-          >
-            Verified sellers and real buyers on one marketplace — goods and
-            services, side by side, built for trust from day one.
-          </Typography>
-
-          <Box sx={{ mb: spacingTokens.md }}>
-            <FooterSearch />
+          <Box sx={{ gridColumn: { xs: "1 / -1", md: "auto" }, maxWidth: 340 }}>
+            <Logo inverse size={36} />
+            <Typography sx={{ mt: 2.5, fontSize: 14.5, lineHeight: 1.7, color: MUTED }}>
+              {identity.description}
+            </Typography>
+            <Stack gap={1.25} sx={{ mt: 3 }}>
+              {contacts.map(({ icon: Icon, label, href }) => (
+                <Stack key={label} direction="row" alignItems="center" gap={1.25}>
+                  <Icon style={{ fontSize: 18, color: palette.accent }} />
+                  {href ? (
+                    <Box component="a" href={href} target="_blank" rel="noreferrer" sx={{ color: MUTED, fontSize: 14, textDecoration: "none", "&:hover": { color: "#fff" } }}>
+                      {label}
+                    </Box>
+                  ) : (
+                    <Typography sx={{ fontSize: 14, color: MUTED }}>{label}</Typography>
+                  )}
+                </Stack>
+              ))}
+              <Stack direction="row" alignItems="center" gap={1.25}>
+                <Call24Regular style={{ fontSize: 18, color: palette.accent }} />
+                <Typography sx={{ fontSize: 14, color: MUTED }}>{identity.supportHours}</Typography>
+              </Stack>
+            </Stack>
           </Box>
 
-          <Stack direction="row" spacing={spacingTokens.xs}>
-            {SOCIAL_LINKS.map((social) => (
-              <IconButton
-                key={social.key}
-                component="a"
-                href={social.href}
-                aria-label={social.label}
-                sx={{
-                  width: 54,
-                  height: 54,
-                  backgroundColor: "#fff",
-                  color: FOOTER_BG,
-                  "&:hover": { backgroundColor: main.primary, color: "#fff" },
-                }}
-              >
-                <SocialIcon social={social} size={35} />
-              </IconButton>
-            ))}
+          {FOOTER_COLUMNS.map((col) => (
+            <Box key={col.title}>
+              <Typography sx={{ fontFamily: typefaces.display, fontWeight: 700, fontSize: 14, letterSpacing: "0.04em", mb: 2.25 }}>
+                {col.title}
+              </Typography>
+              <Stack gap={1.5}>
+                {col.links.map((l) => (
+                  <FooterLink key={l.label} href={l.href}>{l.label}</FooterLink>
+                ))}
+              </Stack>
+            </Box>
+          ))}
+        </Box>
+
+        <Box
+          sx={{
+            mt: { xs: 6, md: 8 },
+            p: 2.5,
+            borderRadius: radius[6],
+            backgroundColor: alpha(palette.accent, 0.1),
+            border: `1px solid ${alpha(palette.accent, 0.3)}`,
+          }}
+        >
+          <Stack direction="row" gap={1.5} alignItems="flex-start">
+            <ShieldCheckmark24Filled style={{ fontSize: 22, color: palette.accent, flexShrink: 0 }} />
+            <Typography sx={{ fontSize: 13.5, lineHeight: 1.65, color: "rgba(255,255,255,0.85)" }}>
+              <strong>Stay protected:</strong> always pay and chat inside {identity.name}. Payments are held in
+              escrow, released {rules.escrowAutoReleaseHours.min}–{rules.escrowAutoReleaseHours.max} hours after the job, and disputes are only handled for bookings made on the platform.
+            </Typography>
           </Stack>
         </Box>
 
-        {FOOTER_COLUMNS.map((column) => (
-          <Box key={column.title}>
-            <Typography
-              sx={{
-                fontSize: 17,
-                fontWeight: 700,
-                color: "#fff",
-                mb: spacingTokens.sm,
-              }}
-            >
-              {column.title}
-            </Typography>
-            <Stack spacing={spacingTokens.xs}>
-              {column.links.map((link) => (
-                <Box
-                  key={link.href}
-                  component="a"
-                  href={link.href}
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    // gap: 4,
-                    fontSize: 15,
-                    color: TEXT_MUTED,
-                    textDecoration: "none",
-                    py: 0.4,
-                    "&:hover": { color: "#fff" },
-                  }}
-                >
-                  <ChevronRight16Regular
-                    style={{ fontSize: 14, color: main.primary, flexShrink: 0 }}
-                  />
-                  {link.label}
-                </Box>
-              ))}
-            </Stack>
-          </Box>
-        ))}
-      </Box>
-
-      <Box
-        sx={{
-          backgroundColor: FOOTER_BG_DEEP,
-          px: { xs: spacingTokens.md, md: spacingTokens.xl },
-          py: spacingTokens.md,
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: spacingTokens.sm,
-        }}
-      >
-        <Typography sx={{ fontSize: 16, color: TEXT_MUTED }}>
-          <Box
-            component="span"
-            sx={{ letterSpacing: "0.2rem", fontWeight: 700, color: "#fff" }}
-          >
-            TETYHUB
-          </Box>{" "}
-          © {new Date().getFullYear()}. All rights reserved.
-        </Typography>
-
         <Stack
-          direction="row"
-          spacing={spacingTokens.sm}
-          divider={
-            <Typography sx={{ fontSize: 12, color: TEXT_MUTED }}>•</Typography>
-          }
+          direction={{ xs: "column", md: "row" }}
+          justifyContent="space-between"
+          alignItems={{ md: "center" }}
+          gap={2}
+          sx={{ mt: 4, pt: 3, borderTop: `1px solid ${LINE}` }}
         >
-          {BOTTOM_LINKS.map((link) => (
-            <Typography
-              key={link.href}
-              component="a"
-              href={link.href}
-              sx={{
-                fontSize: 12,
-                color: TEXT_MUTED,
-                textDecoration: "none",
-                "&:hover": { color: "#fff" },
-              }}
-            >
-              {link.label}
-            </Typography>
-          ))}
+          <Typography sx={{ fontSize: 13, color: MUTED }}>
+            © {new Date().getFullYear()} {identity.name}. All rights reserved. Payments by Paystack.
+          </Typography>
+          <Stack direction="row" gap={2.5} flexWrap="wrap">
+            {Object.entries(identity.social).map(([name, url]) => (
+              <Box key={name} component="a" href={url} target="_blank" rel="noreferrer" sx={{ color: MUTED, fontSize: 13, textTransform: "capitalize", textDecoration: "none", "&:hover": { color: "#fff" } }}>
+                {name === "x" ? "X" : name}
+              </Box>
+            ))}
+          </Stack>
         </Stack>
-
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            backgroundColor: "rgba(255,255,255,0.06)",
-            borderRadius: radius.full,
-            px: spacingTokens.sm,
-            py: 0.5,
-            color: "#fff",
-            fontSize: 12,
-            cursor: "pointer",
-          }}
-        >
-          <Globe24Regular style={{ fontSize: 16 }} />
-          EN — English
-          <ChevronDown16Regular style={{ fontSize: 14 }} />
-        </Box>
-      </Box>
+      </Container>
     </Box>
   );
 }

@@ -60,7 +60,7 @@ export default function Sidebar() {
           }}
         >
           <Stack direction="row" alignItems="center" gap={spacingTokens.sm}>
-            <Box component="img" height="20px" src="/logo-icon.png"></Box>
+            <Box component="img" height="20px" src="/tetyhub-logo.png"></Box>
             <Typography fontWeight={600} sx={{ userSelect: "none" }}>
               Settings
             </Typography>

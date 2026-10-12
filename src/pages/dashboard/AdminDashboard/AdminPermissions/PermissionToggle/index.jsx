@@ -2,7 +2,8 @@
 import { Box } from "@mui/material";
 import { Checkmark24Filled, Dismiss24Regular } from "@fluentui/react-icons";
 
-const GREEN = "#22C55E";
+import { palette } from "@/lib/theme";
+const GREEN = palette.success;
 
 export default function PermissionToggle({ granted, onToggle, label, disabled, border, fg }) {
     return (

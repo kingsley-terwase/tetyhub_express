@@ -3,9 +3,10 @@ import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableRow, Chip, IconButton, Typography, Box, Stack } from "@mui/material";
 import { Edit16Regular, Image16Regular } from "@fluentui/react-icons";
 
-const GREEN = "#22C55E";
+import { palette } from "@/lib/theme";
+const GREEN = palette.success;
 const GRAY = "#94A3B8";
-const RED = "#EF4444";
+const RED = palette.danger;
 
 function formatPrice(price, currencyCode) {
     if (price === undefined || price === null) return "—";

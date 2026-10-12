@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { Stack, Typography } from "@mui/material";
 import { useCountUp, useReveal } from "../../../HomePage/Hooks";
-import { MONO } from "../constants";
+
 import { typefaces } from "@/lib/theme";
 
 /**

@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { Box, Stack, Typography } from "@mui/material";
-import { Edit24Regular, LockClosed24Regular, LockClosedRegular } from "@fluentui/react-icons";
+import { Edit24Regular, LockClosedRegular } from "@fluentui/react-icons";
 import StatusPill from "../StatusPill";
 
 const SCOPE_LABELS = { platform: "Platform", vendor: "Vendor", both: "Both" };
