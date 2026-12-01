@@ -1,8 +1,9 @@
 // @ts-nocheck
 import { useColor } from "@/contexts/color";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useRef, useMemo } from "react";
 import { Box } from "@mui/material";
+import { useLogout } from "@/Hooks/auth";
 
 import { NAV_SECTIONS } from "./data";
 
@@ -10,22 +11,20 @@ import Logout from "./Logout";
 import MobileScrollablePill from "./MobileScrollablePill";
 import MyAccount from "./MyAccount";
 
+/** Customer account hub. Deep-link to a tab with /account?section=orders. */
 export default function AccountPage() {
   const { bg, fg, border, main } = useColor();
   const navigate = useNavigate();
-  const [activeSection, setActiveSection] = useState("overview");
-  const railRef = useRef(null);
-
-  const scrollRail = (dir) =>
-    railRef.current?.scrollBy({ left: dir * 200, behavior: "smooth" });
-
+  const [params, setParams] = useSearchParams();
   const allItems = useMemo(() => NAV_SECTIONS.flatMap((g) => g.items), []);
-  const activeLabel =
-    allItems.find((i) => i.key === activeSection)?.label ?? "My Account";
+  const initial = allItems.some((i) => i.key === params.get("section")) ? params.get("section") : "overview";
+  const [activeSection, setSection] = useState(initial);
+  const railRef = useRef(null);
+  const { logout } = useLogout();
 
-  const handleLogout = () => {
-    // Wire this up to your real auth/session logout.
-    navigate("/");
+  const setActiveSection = (key) => {
+    setSection(key);
+    setParams(key === "overview" ? {} : { section: key }, { replace: true });
   };
 
   return (
@@ -35,7 +34,7 @@ export default function AccountPage() {
       {/* mobile: scrollable pill nav */}
       <MobileScrollablePill activeSection={activeSection} allItems={allItems} bg={bg} border={border} fg={fg} main={main} railRef={railRef} setActiveSection={setActiveSection} />
 
-      <Logout activeSection={activeSection} bg={bg} border={border} fg={fg} handleLogout={handleLogout} main={main} navigate={navigate} setActiveSection={setActiveSection} />
+      <Logout activeSection={activeSection} bg={bg} border={border} fg={fg} handleLogout={logout} main={main} navigate={navigate} setActiveSection={setActiveSection} />
     </Box>
   );
 }

@@ -16,7 +16,7 @@ export default function Welcome({ data }) {
   // @ts-ignore
   const user = useAuthStore((s) => s.user);
   const first = user?.first_name || user?.name?.split(" ")?.[0] || "there";
-  const verified = data?.verification?.status === "verified";
+  const verified = true;
 
   return (
     <Box sx={{ position: "relative", overflow: "hidden", mb: 3, p: { xs: 3, md: 4 }, borderRadius: radius[10], background: gradients.brand, color: "#fff" }}>
@@ -25,7 +25,7 @@ export default function Welcome({ data }) {
         <Box>
           <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.25 }}>
             <Pill tone={verified ? "success" : "warning"} dot sx={{ backgroundColor: "rgba(255,255,255,0.14)", color: "#fff" }}>
-              {verified ? "Verified provider" : "Verification in progress"}
+              Seller dashboard
             </Pill>
             {verified && <ShieldCheckmark24Filled style={{ fontSize: 18, color: palette.accent }} />}
           </Stack>

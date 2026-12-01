@@ -1,6 +1,7 @@
 import { Box, Stack } from "@mui/material";
 import { Container } from "@/components/brand";
 import { useColor } from "@/contexts/color";
+import { gradients } from "@/lib/theme";
 import { useMarketplaceHome } from "@/Hooks/marketplace";
 import FlashSales from "./sections/FlashSales";
 import HeroSection from "./sections/HeroSection";
@@ -18,23 +19,23 @@ import TopCategories from "./sections/TopCategories";
  */
 export default function HomePage() {
   const { bg } = useColor();
-  const { categories, featured, products } = useMarketplaceHome();
+  const { loading, categories, featured, products } = useMarketplaceHome();
   const bestSellers = [...products].sort((a, b) => b.reviews - a.reviews).slice(0, 12);
   const budget = products.filter((p) => p.price <= 25000).slice(0, 12);
 
   return (
-    <Box sx={{ backgroundColor: bg.dashboard, pb: 8, overflowX: "hidden" }}>
+    <Box sx={{ backgroundColor: bg.dashboard, backgroundImage: gradients.mesh, backgroundRepeat: "no-repeat", backgroundSize: "100% 700px", pb: 8, overflowX: "hidden" }}>
       <Container sx={{ maxWidth: 1400, pt: 2 }}>
         <Stack gap={{ xs: 4, md: 6 }}>
           <HeroSection categories={categories} />
           <QuickTiles />
-          <FlashSales products={products} />
-          <ProductShelf title="Top picks for you" subtitle="Featured by TetyHub" products={featured.slice(0, 12)} />
+          <FlashSales products={products} loading={loading} />
+          <ProductShelf title="Top picks for you" subtitle="Featured by TetyHub" products={featured.slice(0, 12)} loading={loading} />
           <ServicesBand />
-          <TopCategories categories={categories} />
-          <ProductShelf title="Best sellers" subtitle="What everyone is buying" products={bestSellers} />
+          <TopCategories categories={categories} loading={loading} />
+          <ProductShelf title="Best sellers" subtitle="What everyone is buying" products={bestSellers} loading={loading} />
           <ServiceCategoryGrid />
-          <ProductShelf title="Budget finds" subtitle="Great things under ₦25,000" products={budget} />
+          <ProductShelf title="Budget finds" subtitle="Great things under ₦25,000" products={budget} loading={loading} />
           <MoreToLove products={products} />
         </Stack>
       </Container>

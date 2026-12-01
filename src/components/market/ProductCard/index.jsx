@@ -1,3 +1,4 @@
+import { paths } from "@/lib/slug";
 import { useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { Heart24Filled, Heart24Regular } from "@fluentui/react-icons";
@@ -18,7 +19,7 @@ export default function ProductCard({ product, width }) {
 
   return (
     <Box
-      onClick={() => navigate(`/products/${product.id}`)}
+      onClick={() => navigate(paths.product(product))}
       className="th-lift th-zoom"
       sx={{ position: "relative", width, cursor: "pointer", overflow: "hidden", borderRadius: radius[6], backgroundColor: bg.tertiary, border: `1px solid ${border.secondary}`, "&:hover": { boxShadow: shadowColors[theme].lg, "& .th-add": { transform: "translateY(0)" }, "& .th-heart": { opacity: 1 } } }}
     >

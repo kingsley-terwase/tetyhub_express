@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useColor } from "@/contexts/color";
+import { paths } from "@/lib/slug";
 import { useNavigate } from "react-router-dom";
 import { usePublicCategories } from "@/Hooks/categories";
 import { usePublicSubcategories } from "@/Hooks/sub_categories";
@@ -38,14 +39,15 @@ export function useCategoriesMenu() {
 
   const loading = loadingCategories || loadingSubcategories;
 
-  const handleCategoryClick = (categoryId) => {
+  const handleCategoryClick = (category) => {
     setOpen(false);
-    navigate(`/category/${categoryId}`);
+    navigate(paths.category(category));
   };
 
   const handleSubcategoryClick = (subcategory) => {
     setOpen(false);
-    navigate(`/category/${subcategory.category_id}?subcategory=${subcategory.slug}`);
+    const parent = categories.find((c) => c.id === subcategory.category_id);
+    navigate(`${parent ? paths.category(parent) : "/categories"}?subcategory=${subcategory.slug}`);
   };
 
   return { active, activeCategories, activeSubcategories, bg, border, fg, handleCategoryClick, handleSubcategoryClick, loading, main, open, setActiveId, setOpen };

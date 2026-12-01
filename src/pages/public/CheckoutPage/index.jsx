@@ -9,7 +9,7 @@ import YourCartIs from "./YourCartIs";
 import WeCouldnT from "./WeCouldnT";
 
 export default function CheckoutPage() {
-  const { agreed, applyPromo, bg, border, canPlaceOrder, card, contact, contactComplete, contactSaved, discount, editingContact, editingSchedule, fetchCart, fetchCheckoutPreview, fg, handlePlaceOrder, hasLoaded, itemCount, items, loadError, main, navigate, payment, placing, promo, promoError, promoInput, saveContact, saveSchedule, schedule, scheduleComplete, scheduleSaved, setAgreed, setCard, setContact, setEditingContact, setEditingSchedule, setHasLoaded, setLoadError, setPayment, setPromo, setPromoInput, setSchedule, shippingFee, subtotal, total } = useCheckoutPage();
+  const { addresses, delivery, pickAddress, agreed, bg, border, canPlaceOrder, card, contact, contactComplete, contactSaved, discount, editingContact, editingSchedule, fetchCart, fetchCheckoutPreview, fg, handlePlaceOrder, hasLoaded, itemCount, items, loadError, main, navigate, payment, placing, saveContact, saveSchedule, schedule, scheduleComplete, scheduleSaved, setAgreed, setCard, setContact, setEditingContact, setEditingSchedule, setHasLoaded, setLoadError, setPayment, setSchedule, shippingFee, subtotal, total } = useCheckoutPage();
 
   // ---------------- INITIAL LOAD ----------------
   if (!hasLoaded) {
@@ -43,7 +43,7 @@ export default function CheckoutPage() {
         </Typography>
       </Box>
 
-      <SaveContinue agreed={agreed} applyPromo={applyPromo} bg={bg} border={border} canPlaceOrder={canPlaceOrder} card={card} contact={contact} contactComplete={contactComplete} contactSaved={contactSaved} discount={discount} editingContact={editingContact} editingSchedule={editingSchedule} fg={fg} handlePlaceOrder={handlePlaceOrder} itemCount={itemCount} items={items} main={main} navigate={navigate} payment={payment} placing={placing} promo={promo} promoError={promoError} promoInput={promoInput} saveContact={saveContact} saveSchedule={saveSchedule} schedule={schedule} scheduleComplete={scheduleComplete} scheduleSaved={scheduleSaved} setAgreed={setAgreed} setCard={setCard} setContact={setContact} setEditingContact={setEditingContact} setEditingSchedule={setEditingSchedule} setPayment={setPayment} setPromo={setPromo} setPromoInput={setPromoInput} setSchedule={setSchedule} shippingFee={shippingFee} subtotal={subtotal} total={total} />
+      <SaveContinue addresses={addresses} delivery={delivery} pickAddress={pickAddress} agreed={agreed} bg={bg} border={border} canPlaceOrder={canPlaceOrder} card={card} contact={contact} contactComplete={contactComplete} contactSaved={contactSaved} discount={discount} editingContact={editingContact} editingSchedule={editingSchedule} fg={fg} handlePlaceOrder={handlePlaceOrder} itemCount={itemCount} items={items} main={main} navigate={navigate} payment={payment} placing={placing} saveContact={saveContact} saveSchedule={saveSchedule} schedule={schedule} scheduleComplete={scheduleComplete} scheduleSaved={scheduleSaved} setAgreed={setAgreed} setCard={setCard} setContact={setContact} setEditingContact={setEditingContact} setEditingSchedule={setEditingSchedule} setPayment={setPayment} setSchedule={setSchedule} shippingFee={shippingFee} subtotal={subtotal} total={total} />
     </Box>
   );
 }

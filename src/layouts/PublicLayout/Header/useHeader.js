@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/auth";
-import { getRoleBasePath } from "@/lib/roles";
+import { getRoleBasePath, isCustomerRole } from "@/lib/roles";
 import { useCart } from "@/Hooks/cart";
 import { useLogout } from "@/Hooks/auth";
 
@@ -21,11 +21,12 @@ export function useHeader() {
   }, [isAuthenticated]);
 
   const displayName =
-    user?.first_name || user?.name?.split(" ")?.[0] || user?.business_name || "Account";
+    user?.firstname || user?.first_name || user?.name?.split(" ")?.[0] || user?.business_name || "Account";
 
   return {
     navigate,
     isAuthenticated,
+    isCustomer: isCustomerRole(permission),
     displayName,
     cartCount: lineItemCount ?? 0,
     goDashboard: () => navigate(getRoleBasePath(permission)),

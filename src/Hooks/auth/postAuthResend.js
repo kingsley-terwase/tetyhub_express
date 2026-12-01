@@ -32,7 +32,7 @@ export const useResendVerification = () => {
     return { resendVerification, loading };
 };
 
-/** GET /auth/sessions — list active sessions for the current user */
+/** GET /auth/user/sessions — list active sessions for the current user */
 export const useSessions = () => {
     const [loading, setLoading] = useState(false);
     const [sessions, setSessions] = useState([]);
@@ -41,8 +41,7 @@ export const useSessions = () => {
     const fetchSessions = async () => {
         setLoading(true);
         try {
-            const response = await axiosInstance.get("/auth/sessions");
-            console.log("Fetched sessions:", response.data.result);
+            const response = await axiosInstance.get("/auth/user/sessions");
             setSessions(response.data.result || []);
 
             setLoading(false);

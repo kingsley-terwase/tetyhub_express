@@ -18,6 +18,7 @@ export function normalizeProduct(p = {}) {
     rating: p.avg_rating ? Number(p.avg_rating) : 0,
     reviews: p.review_count ?? 0,
     seller: p.store_name ?? p.vendor_name ?? p.seller_name ?? p.brand ?? null,
+    vendorId: p.vendor_id ?? null,
     categoryId: p.category_id ?? null,
     categoryName: p.category_name ?? null,
     stock: p.stock ?? p.quantity ?? null,
@@ -28,7 +29,7 @@ export function normalizeProduct(p = {}) {
 /** Accepts every list envelope the backend has been seen to return. */
 export function extractList(result) {
   if (Array.isArray(result)) return result;
-  for (const key of ["products", "data", "items", "categories", "services"]) {
+  for (const key of ["rows", "products", "data", "items", "categories", "services"]) {
     if (Array.isArray(result?.[key])) return result[key];
   }
   return [];
@@ -39,4 +40,30 @@ export function endOfToday() {
   const d = new Date();
   d.setHours(23, 59, 59, 999);
   return d.getTime();
+}
+
+/** Full product-detail shape (GET /product/:id). Field names follow the API; every field is optional. */
+export function normalizeProductDetail(p = {}) {
+  const base = normalizeProduct(p);
+  const images = (p.images?.length ? [...p.images].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((i) => i.url) : [p.thumbnail].filter(Boolean));
+  const specs = [
+    ["Brand", p.brand], ["SKU", p.sku], ["Category", p.category_name], p.subcategory_name && ["Subcategory", p.subcategory_name],
+    ["Weight", p.weight ? `${p.weight} kg` : null],
+    p.length && p.width && p.height && ["Dimensions", `${p.length} × ${p.width} × ${p.height} cm`],
+    ["Free shipping", p.free_shipping ? "Yes" : "No"],
+  ].filter((r) => r && r[1]);
+  const trackInventory = p.track_inventory !== false && p.stock != null;
+  return {
+    ...base,
+    images,
+    description: p.description ?? "",
+    shortDescription: p.short_description ?? "",
+    brand: p.brand ?? null,
+    sku: p.sku ?? null,
+    variants: p.has_variants ? p.variants ?? [] : [],
+    freeShipping: Boolean(p.free_shipping),
+    specs,
+    inStock: !trackInventory || Number(p.stock) > 0,
+    lowStock: trackInventory && Number(p.stock) > 0 && Number(p.stock) <= 5,
+  };
 }

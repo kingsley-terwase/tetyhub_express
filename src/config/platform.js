@@ -7,8 +7,13 @@
  *  admin screens can never disagree with each other.
  */
 
-/** Flip to false once the real APIs are wired — mock hooks then call axios. */
-export const USE_MOCKS = true;
+/**
+ * Sample data is OFF by default so a launched site never shows fake products.
+ * Set VITE_USE_SAMPLE_DATA=true in .env to demo the storefront against an empty database.
+ */
+export const USE_SAMPLE_DATA = import.meta.env?.VITE_USE_SAMPLE_DATA === "true";
+/** Vendor screens whose endpoints don't exist yet use mocks only in sample mode. */
+export const USE_MOCKS = USE_SAMPLE_DATA;
 
 export const rules = {
   /* B1 — earn from one thing only: commission on completed jobs */
@@ -68,7 +73,7 @@ export const rules = {
  * kept, but they stay hidden from navigation until you flip them on.
  */
 export const features = {
-  subscriptions: false,
+  subscriptions: true, // vendor plans & billing — live (GET /vendor/subscriptions/me)
   promotedListings: false,
   campaigns: false,
   aiAgents: false,

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useState } from "react";
 import { useAuthStore } from "../../store/auth";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useNotification } from "@/contexts/notification";
 import axiosInstance from "../../Utils/AxiosInstance";
 import { ROLES, getRoleBasePath } from "../../lib/roles";
@@ -13,6 +13,7 @@ export const useLogin = () => {
     const [loading, setLoading] = useState(false);
     const setAuth = useAuthStore((s) => s.setAuth);
     const navigate = useNavigate();
+    const location = useLocation();
     const { success: notifySuccess, error: notifyError } = useNotification();
 
     const login = async ({ email, password }) => {
@@ -31,8 +32,6 @@ export const useLogin = () => {
                 toFormData({ email, password }),
                 formHeaders
             );
-
-            console.log(response);
 
             const { result, message, success } = response.data;
 
@@ -54,7 +53,11 @@ export const useLogin = () => {
             setAuth({ user, permission, csrfToken });
             notifySuccess(message || "Login successful");
             setLoading(false);
-            navigate(getRoleBasePath(permission));
+            // Return to the page that sent them to /login (e.g. /checkout) when it makes sense for their role.
+            const from = location.state?.from;
+            const base = getRoleBasePath(permission);
+            const back = from?.pathname && from.pathname !== "/login" && (!from.pathname.startsWith("/dashboard") || from.pathname.startsWith(base)) ? `${from.pathname}${from.search ?? ""}` : base;
+            navigate(back);
             return { success: true, user, permission };
         } catch (error) {
             console.log("Login error response:", error.response?.data);

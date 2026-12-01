@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { paths } from "@/lib/slug";
 import { useColor } from "@/contexts/color";
 import { useNavigate } from "react-router-dom";
 import { Box, Typography, Stack } from "@mui/material";
@@ -14,7 +15,7 @@ function OfferingCard({ item }) {
       onClick={() =>
         navigate(
           item.type === "product"
-            ? `/products/${item.id}`
+            ? paths.product(item)
             : `/services/${item.id}`,
         )
       }

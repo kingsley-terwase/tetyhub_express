@@ -5,7 +5,7 @@ import Field from "../../../Field";
 import { Person24Regular, Mail24Regular, Call24Regular, Location24Regular } from "@fluentui/react-icons";
 import { radiusTokens, typefaces } from "@/lib/theme";
 
-export default function Step1Contact({ border, contact, contactComplete, contactSaved, editingContact, fg, main, saveContact, setContact, setEditingContact }) {
+export default function Step1Contact({ addresses = [], pickAddress, border, contact, contactComplete, contactSaved, editingContact, fg, main, saveContact, setContact, setEditingContact }) {
   return (
     <StepShell
       number={1}
@@ -34,6 +34,18 @@ export default function Step1Contact({ border, contact, contactComplete, contact
         </Stack>
       ) : (
         <Box>
+          {addresses.length > 0 && (
+            <Box sx={{ mb: 1.6 }}>
+              <Typography sx={{ fontSize: 12, fontWeight: 600, color: fg.secondary, mb: 0.6 }}>Use a saved address</Typography>
+              <Stack direction="row" gap={0.8} flexWrap="wrap">
+                {addresses.map((a) => (
+                  <Box key={a.id} onClick={() => pickAddress(a)} sx={{ px: 1.4, py: 0.7, borderRadius: radiusTokens.full ?? 999, border: `1px solid ${border.primary}`, fontSize: 12.5, fontWeight: 600, color: fg.primary, cursor: "pointer", maxWidth: "100%", "&:hover": { borderColor: main.primary } }}>
+                    {a.is_default ? "★ " : ""}{a.address}, {a.city}
+                  </Box>
+                ))}
+              </Stack>
+            </Box>
+          )}
           <Stack direction={{ xs: "column", sm: "row" }} gap={1.4} sx={{ minWidth: 0 }}>
             <Field label="First name" value={contact.firstname} onChange={(v) => setContact({ ...contact, firstname: v })} placeholder="Ada" icon={Person24Regular} {...{ border, fg }} />
             <Field label="Last name" value={contact.lastname} onChange={(v) => setContact({ ...contact, lastname: v })} placeholder="Okafor" {...{ border, fg }} />

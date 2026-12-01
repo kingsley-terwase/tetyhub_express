@@ -38,12 +38,14 @@ Rules for new code
 Commission %, buyer fee, ₦ booking cap, escrow auto-release, payout delay, cancellation and dispute windows,
 strike limits, service categories (not limited to any city), 90-day targets, and feature switches.
 
-## Data: real API vs mock
+## Data: real API vs sample
+
+`VITE_USE_SAMPLE_DATA=false` (default) shows only real API data. Set it to `true` for demos.
 
 | Area | Source |
 | ---- | ------ |
-| Home page products, featured, categories | **Real**: `GET /products`, `/products/featured`, `/categories` via `Hooks/marketplace.js` — each slice falls back to mock data if the call fails or returns nothing |
-| Cart, product listing/details, auth, admin, vendor products & services CRUD, vendor listing counts | **Real** (existing hooks in `src/Hooks`) |
-| Public services listing | **Mock** — `src/mocks/marketplace/services.js` (no public services endpoint exists yet) |
-| Vendor wallet, bookings, disputes, verification, earnings | **Mock** — `src/mocks/vendor.js` via `src/services/vendorApi.js` (flip `USE_MOCKS` in `platform.js` when endpoints exist) |
-| Support chat | Scripted assistant — `src/components/support/ChatWidget/data.js` |
+| Home, category and product pages, search, cart, wishlist, reviews | Real (`/categories`, `/products*`, `/product/:id`, `/cart/*`, `/wishlist/*`, `/products/:id/reviews`) |
+| Services list, detail, booking | Real (`/services`, `/service/view/:id`, `/service/book`, `/services/:id/reviews`) — response field names are mapped defensively in `src/lib/services.js` |
+| Support page | Real (`/support-tickets*`) |
+| Vendor overview, bookings, transactions | Real (`/vendor/dashboard/*`, `/vendor/bookings*`, `/vendor/transactions`) via `src/services/vendorApi.js` + `src/lib/vendorAdapters.js` |
+| Still static / not yet connected | Vendor orders page, admin overview + several admin directories, account page tabs — see README notes |

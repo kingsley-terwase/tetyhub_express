@@ -1,56 +1,47 @@
 import { Dropdown } from "@/components/shared";
 import { Avatar as BaseAvatar } from "@/components/ui";
-import { BuildingRegular, SettingsRegular } from "@fluentui/react-icons";
+import { AlertRegular, PersonRegular, SignOutRegular } from "@fluentui/react-icons";
 import { Box } from "@mui/material";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLogout } from "@/Hooks/auth";
+import { useAuthStore } from "@/store/auth";
+import { isAdminRole, isVendorRole } from "@/lib/roles";
+import { fullName } from "@/lib/format";
+import { notificationsPath } from "@/pages/notifications/notificationLib";
 
-const items = [
-  {
-    label: "Settings",
-    icon: SettingsRegular,
-    path: "/settings",
-  },
-  {
-    label: "Company",
-    icon: BuildingRegular,
-    path: "/account",
-  },
-];
+const LOGOUT = "__logout";
 
+/** Header avatar: real photo + name, profile, notifications and sign out. */
 export default function Avatar() {
   const navigate = useNavigate();
-  const [anchorEl, setAnchorEl] = useState(
-    /** @type {(EventTarget & HTMLDivElement) | null} */ (null),
-  );
+  const user = useAuthStore((s) => s.user);
+  const permission = useAuthStore((s) => s.permission);
+  const { logout } = useLogout();
+  const [anchorEl, setAnchorEl] = useState(/** @type {(EventTarget & HTMLDivElement) | null} */ (null));
 
-  const isOpen = Boolean(anchorEl);
-
-  function handleNavigate(/** @type {string} */ path) {
-    navigate(path);
-  }
+  const items = useMemo(() => {
+    const profile = isAdminRole(permission) ? "/dashboard/admin/profile" : isVendorRole(permission) ? "/dashboard/seller/seller-settings" : "/account?section=profile";
+    return [
+      { label: "My profile", icon: PersonRegular, path: profile },
+      { label: "Notifications", icon: AlertRegular, path: notificationsPath(permission) },
+      { label: "Sign out", icon: SignOutRegular, path: LOGOUT },
+    ];
+  }, [permission]);
 
   return (
     <Box>
-      <BaseAvatar
-        size={30}
-        imageUrl="/avatar_1.png"
-        name="Avatar"
-        onClick={(e) => setAnchorEl(e.currentTarget)}
-      />
+      <BaseAvatar size={30} imageUrl={user?.avatar || ""} name={fullName(user)} onClick={(e) => setAnchorEl(e.currentTarget)} />
       <Dropdown
-        open={isOpen}
+        open={Boolean(anchorEl)}
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
         items={items}
-        renderItem={(item) => ({
-          label: item.label,
-          value: item.path,
-          icon: item.icon,
-        })}
-        onSelect={(val, _item) => {
-          handleNavigate(val);
+        renderItem={(item) => ({ label: item.label, value: item.path, icon: item.icon })}
+        onSelect={(val) => {
           setAnchorEl(null);
+          if (val === LOGOUT) logout();
+          else navigate(val);
         }}
       />
     </Box>

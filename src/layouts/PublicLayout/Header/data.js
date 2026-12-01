@@ -4,7 +4,7 @@ export const NAV_LINKS = [
   { label: "Track order", href: "/track-order" },
   { label: "Sell on TetyHub", href: "/sell" },
   { label: "How it works", href: "/how-it-works" },
-  { label: "Support", href: "/contact" },
+  { label: "Support", href: "/support" },
 ];
 
 /** Truthful rotating messages in the top strip. */

@@ -51,7 +51,7 @@ export const usePublicChildCategories = () => {
     const fetchChildCategories = async ({ offset = 0, limit = 20 } = {}) => {
         setLoading(true);
         try {
-            const response = await axiosInstance.get("/child-subcategories", { params: { offset, limit } });
+            const response = await axiosInstance.get("/childcategories", { params: { offset, limit } });
             const { result, success, message } = response.data;
             if (!success) {
                 notifyError(message || "Could not load child categories");

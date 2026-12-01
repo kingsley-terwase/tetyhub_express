@@ -1,20 +1,18 @@
-import { CustomerOverviewPage, OrderPage } from "@/pages/dashboard";
-import OrderDetail from "@/pages/dashboard/SellerDashboard/OrderPage/OrderDetail";
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
+import { ProfilePage } from "@/pages/profile";
+import { NotificationsPage } from "@/pages/notifications";
 
-/** Route definitions (kept out of the main router so each file stays short). */
+/**
+ * Customers live in the public Account area (/account); the old dashboard URLs forward there so
+ * bookmarks and email links keep working.
+ */
 export function customerRoutes() {
   return (
     <>
-      <Route
-        path="/dashboard/customer"
-        element={<CustomerOverviewPage />}
-      />
-      <Route path="/dashboard/customer/orders" element={<OrderPage />} />
-      <Route
-        path="/dashboard/customer/orders/:id"
-        element={<OrderDetail />}
-      />
+      <Route path="/dashboard/customer" element={<Navigate to="/account" replace />} />
+      <Route path="/dashboard/customer/orders" element={<Navigate to="/account?section=orders" replace />} />
+      <Route path="/dashboard/customer/profile" element={<ProfilePage />} />
+      <Route path="/dashboard/customer/notifications" element={<NotificationsPage />} />
     </>
   );
 }

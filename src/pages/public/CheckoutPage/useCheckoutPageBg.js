@@ -5,7 +5,8 @@ import { useAuthStore } from "@/store/auth";
 import { useCart } from "@/Hooks/cart";
 import { useState, useEffect, useMemo } from "react";
 import { normalizeCart } from "./lib";
-import { PROMO_CODES } from "./data";
+import { useAddresses } from "@/Hooks/account";
+import { useCheckoutDelivery } from "./useCheckoutDelivery";
 
 /** Part of useCheckoutPage: bg, fg, border, main… */
 export function useCheckoutPageBg() {
@@ -73,8 +74,8 @@ export function useCheckoutPageBg() {
     }));
   }, [user]);
 
-  // ---- schedule ----
-  const [schedule, setSchedule] = useState({ date: "", time: "", notes: "" });
+  // ---- delivery note (the quotes themselves live in `delivery`) ----
+  const [schedule, setSchedule] = useState({ notes: "" });
   const [scheduleSaved, setScheduleSaved] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState(false);
 
@@ -82,32 +83,25 @@ export function useCheckoutPageBg() {
   const [payment, setPayment] = useState("card");
   const [card, setCard] = useState({ number: "", expiry: "", cvv: "" });
 
-  const [promoInput, setPromoInput] = useState("");
-  const [promo, setPromo] = useState(null);
-  const [promoError, setPromoError] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [placing, setPlacing] = useState(false);
 
-  // Server values first; local promo layered on top only while there's no
-  // real coupon endpoint. If the server ever returns its own discount, we
-  // don't also apply a client-side one on top of it.
-  const promoDiscount = promo && serverDiscount === 0 ? Math.round(subtotal * promo.rate) : 0;
-  const discount = serverDiscount + promoDiscount;
-  const total = Math.max(0, serverTotal - promoDiscount);
+  // Totals come straight from the server (preview-checkout) so expected_total always matches.
+  const discount = serverDiscount;
+  const total = serverTotal;
   const itemCount = items.reduce((n, it) => n + it.qty, 0);
 
-  const applyPromo = () => {
-    const code = promoInput.trim().toUpperCase();
-    if (!code) return;
-    if (PROMO_CODES[code]) {
-      setPromo({ code, rate: PROMO_CODES[code] });
-      setPromoError("");
-      setPromoInput("");
-    } else {
-      setPromo(null);
-      setPromoError("That code isn't valid or has expired.");
-    }
-  };
+  // ---- saved addresses (pre-fill with the default one, never over what was typed) ----
+  const { data: addresses = [] } = useAddresses();
+  const pickAddress = (a) => setContact((prev) => ({ ...prev, firstname: a.firstname ?? prev.firstname, lastname: a.lastname ?? prev.lastname, phone_one: a.phone_one ?? prev.phone_one, phone_two: a.phone_two ?? "", address: a.address ?? "", city: a.city ?? "", state: a.state ?? "", country: a.country ?? "Nigeria", zip_code: a.zip_code ?? "" }));
+  useEffect(() => {
+    const def = addresses.find((a) => a.is_default);
+    if (def && !contact.address) pickAddress(def);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addresses]);
 
-  return { agreed, applyPromo, bg, border, card, checkout, contact, contactSaved, discount, editingContact, editingSchedule, fetchCart, fetchCheckoutPreview, fg, hasLoaded, itemCount, items, loadError, loading, main, navigate, payment, placing, promo, promoError, promoInput, schedule, scheduleSaved, setAgreed, setCard, setContact, setContactSaved, setEditingContact, setEditingSchedule, setHasLoaded, setLoadError, setPayment, setPlacing, setPromo, setPromoInput, setSchedule, setScheduleSaved, shippingFee, subtotal, total };
+  // ---- courier quotes ----
+  const delivery = useCheckoutDelivery({ items, contact, active: contactSaved && !editingContact, fetchCheckoutPreview });
+
+  return { addresses, agreed, bg, border, card, checkout, delivery, pickAddress, contact, contactSaved, discount, editingContact, editingSchedule, fetchCart, fetchCheckoutPreview, fg, hasLoaded, itemCount, items, loadError, loading, main, navigate, payment, placing, schedule, scheduleSaved, setAgreed, setCard, setContact, setContactSaved, setEditingContact, setEditingSchedule, setHasLoaded, setLoadError, setPayment, setPlacing, setSchedule, setScheduleSaved, shippingFee, subtotal, total };
 }

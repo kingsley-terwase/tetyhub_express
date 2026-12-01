@@ -1,14 +1,9 @@
 // @ts-nocheck
 import { useEffect, useState } from "react";
-import axiosInstance from "@/Utils/AxiosInstance";
+import { apiGet as get } from "./catalog";
 import { extractList, normalizeProduct } from "@/lib/marketplace";
+import { USE_SAMPLE_DATA } from "@/config/platform";
 import { MOCK_CATEGORIES, MOCK_PRODUCTS } from "@/mocks/marketplace";
-
-const get = async (url, params) => {
-  const res = await axiosInstance.get(url, { params });
-  if (!res.data?.success) throw new Error(res.data?.message || "Request failed");
-  return res.data.result;
-};
 
 /**
  * Landing-page data, loaded in parallel from the real endpoints:
@@ -31,7 +26,7 @@ export function useMarketplaceHome() {
       ]);
       const pick = (r, mock) => {
         const list = r.status === "fulfilled" ? extractList(r.value) : [];
-        return list.length ? { list, live: true } : { list: mock, live: false };
+        return list.length ? { list, live: true } : { list: USE_SAMPLE_DATA ? mock : [], live: false };
       };
       const c = pick(cats, MOCK_CATEGORIES);
       const f = pick(feat, []);

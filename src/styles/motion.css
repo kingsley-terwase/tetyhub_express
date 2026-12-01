@@ -43,3 +43,13 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important }
 }
+
+/* ───── skeleton + loader motion ───── */
+@keyframes th-sweep { 0% { transform: translateX(-100%) } 100% { transform: translateX(100%) } }
+@keyframes th-orbit { to { transform: rotate(360deg) } }
+@keyframes th-bag-hop { 0%, 100% { transform: translateY(0) scale(1) } 40% { transform: translateY(-14px) scale(1.04, .97) } 60% { transform: translateY(0) scale(.97, 1.04) } }
+@keyframes th-load-bar { 0% { transform: translateX(-100%) } 100% { transform: translateX(260%) } }
+@keyframes th-fade-out { to { opacity: 0; visibility: hidden } }
+
+.th-bone { position: relative; overflow: hidden; background: var(--th-bone, rgba(127, 140, 165, .16)) }
+.th-bone::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--th-bone-glow, rgba(255, 255, 255, .55)), transparent); animation: th-sweep 1.5s ease-in-out infinite }

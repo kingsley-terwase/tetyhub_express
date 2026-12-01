@@ -7,8 +7,10 @@ import AdminsTable from "./AdminsTable";
 import AdminFormModal from "./AdminFormModal";
 import { PAGE_SIZE, STATUS_FILTERS } from "./data";
 import { useAdminsPage } from "./useAdminsPage";
+import { useResendInvite } from "@/Hooks/adminDesk";
 
 export default function AdminsPage() {
+  const resend = useResendInvite();
   const { admins, bg, border, editingAdmin, fg, handleAdd, handleEdit, load, loading, main, modalOpen, offset, page, search, setModalOpen, setOffset, setSearch, setStatus, status, total, totalPages } = useAdminsPage();
 
     return (
@@ -91,7 +93,7 @@ export default function AdminsPage() {
             </Stack>
 
             <Box sx={{ border: `1px solid ${border.primary}`, borderRadius: radiusTokens.lg ?? 12, backgroundColor: bg.secondary, overflow: "hidden" }}>
-                <AdminsTable admins={admins} loading={loading} fg={fg} border={border} main={main} onEdit={handleEdit} />
+                <AdminsTable admins={admins} loading={loading} fg={fg} border={border} main={main} onEdit={handleEdit} onResend={(a) => resend.run(a.admin_id)} />
             </Box>
 
             {total > PAGE_SIZE && (

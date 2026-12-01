@@ -10,6 +10,7 @@ import MobileDrawer from "./MobileDrawer";
 import SearchBar from "./SearchBar";
 import TopStrip from "./TopStrip";
 import { useHeader } from "./useHeader";
+import { NotificationBell } from "@/pages/notifications";
 
 /** Jumia-style marketplace header: strip → logo/search/account/cart → category nav. */
 export default function Header() {
@@ -32,6 +33,7 @@ export default function Header() {
         <Logo size={44} onClick={() => header.navigate("/")} sx={{ height: { xs: 34, md: 44 } }} />
         <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" }, justifyContent: "center" }}><SearchBar /></Box>
         <Box sx={{ flexGrow: { xs: 1, md: 0 } }} />
+        {header.isAuthenticated && <NotificationBell />}
         <AccountMenu header={header} />
         <CartButton count={header.cartCount} onClick={() => header.navigate("/cart")} />
       </Stack>

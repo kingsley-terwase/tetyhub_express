@@ -1,10 +1,12 @@
 // @ts-nocheck
 import { Box, Stack, Typography } from "@mui/material";
 import { spacingTokens, radiusTokens, typefaces, palette } from "@/lib/theme";
-import { USER, NAV_SECTIONS } from "../../data";
+import { NAV_SECTIONS } from "../../data";
+import { useAuthStore } from "@/store/auth";
+import { fullName, initialsOf } from "@/lib/format";
 import { SignOut24Regular } from "@fluentui/react-icons";
-
 export default function DesktopSidebar({ activeSection, bg, border, fg, handleLogout, main, setActiveSection }) {
+  const user = useAuthStore((s) => s.user);
   return (
     <Box sx={{ display: { xs: "none", md: "block" } }}>
       <Box sx={{ position: "sticky", top: spacingTokens.lg }}>
@@ -35,17 +37,17 @@ export default function DesktopSidebar({ activeSection, bg, border, fg, handleLo
               flexShrink: 0,
             }}
           >
-            {USER.name.charAt(0)}
+            {user?.avatar ? <Box component="img" src={user.avatar} alt="" sx={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : initialsOf(user)}
           </Box>
           <Stack sx={{ minWidth: 0 }}>
             <Typography
               noWrap
               sx={{ fontSize: 13.5, fontWeight: 700, color: fg.primary }}
             >
-              {USER.name}
+              {fullName(user)}
             </Typography>
             <Typography noWrap sx={{ fontSize: 11.5, color: fg.tertiary }}>
-              {USER.email}
+              {user?.email}
             </Typography>
           </Stack>
         </Stack>

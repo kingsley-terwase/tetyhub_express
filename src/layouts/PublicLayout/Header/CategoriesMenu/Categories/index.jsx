@@ -63,7 +63,7 @@ export default function Categories({ active, activeCategories, activeSubcategori
                   <Box
                     key={category.id}
                     onMouseEnter={() => setActiveId(category.id)}
-                    onClick={() => handleCategoryClick(category.id)}
+                    onClick={() => handleCategoryClick(category)}
                     sx={{
                       display: "flex",
                       alignItems: "center",

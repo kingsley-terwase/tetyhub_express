@@ -4,7 +4,6 @@ import { Box, Typography, Stack } from "@mui/material";
 import { radiusTokens } from "@/lib/theme";
 import { alpha } from "@/config/brand";
 import { ShieldCheckmark24Regular } from "@fluentui/react-icons";
-import { rules, formatNaira } from "@/config/platform";
 import { PAYMENT_METHODS, fadeUp } from "../../../data";
 import Field from "../../../Field";
 import InlineNote from "../../../InlineNote";
@@ -17,7 +16,7 @@ export default function Step3Payment({ bg, border, card, fg, main, payment, sche
           <Box sx={{ display: "flex", gap: 1.25, alignItems: "flex-start", p: 1.6, mb: 1.6, borderRadius: radiusTokens.sm ?? 8, backgroundColor: alpha(main.primary, 0.07), border: `1px solid ${alpha(main.primary, 0.2)}` }}>
             <ShieldCheckmark24Regular style={{ fontSize: 20, color: main.primary, flexShrink: 0, marginTop: 1 }} />
             <Typography sx={{ fontSize: 12.5, lineHeight: 1.6, color: fg.secondary }}>
-              <strong style={{ color: "inherit" }}>Your money is protected.</strong> TetyHub holds your payment and only releases it after you confirm the job (or {rules.escrowAutoReleaseHours.default}h after completion with no issue). Bookings up to {formatNaira(rules.maxBookingValue)}. Always pay and chat on TetyHub — protection doesn't cover off-platform payments.
+              <strong style={{ color: "inherit" }}>Pay securely on TetyHub.</strong> Your payment is processed by Paystack. Always pay and chat on TetyHub — protection doesn't cover off-platform payments.
             </Typography>
           </Box>
           <Stack gap={1} sx={{ minWidth: 0 }}>
@@ -52,7 +51,7 @@ export default function Step3Payment({ bg, border, card, fg, main, payment, sche
           )}
           {payment === "transfer" && (
             <InlineNote bg={bg} fg={fg}>
-              A one-time account number will be generated after you place the order — transfer the exact total and your booking confirms automatically.
+              A one-time account number will be generated after you place the order — transfer the exact total and your order confirms automatically.
             </InlineNote>
           )}
           {payment === "ussd" && (

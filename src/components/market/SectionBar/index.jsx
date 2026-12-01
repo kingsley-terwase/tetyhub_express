@@ -16,7 +16,7 @@ export default function SectionBar({ title, subtitle, to, linkLabel = "See all",
     <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2} flexWrap="wrap"
       sx={{ px: { xs: 2, md: 3 }, py: 1.75, borderRadius: solid ? `${radius[8]} ${radius[8]} 0 0` : 0, color: solid ? "#fff" : fg.primary, backgroundColor: solid ? bandColor : "transparent" }}>
       <Stack direction="row" alignItems="center" gap={2} flexWrap="wrap">
-        <Box>
+        <Box sx={{ pl: solid ? 0 : 1.75, position: "relative", "&::before": solid ? undefined : { content: '""', position: "absolute", left: 0, top: 4, bottom: 4, width: 5, borderRadius: 3, background: `linear-gradient(180deg, ${palette.accent}, ${palette.primary})` } }}>
           <Typography component="h2" sx={{ fontFamily: typefaces.display, fontWeight: 900, fontSize: { xs: 20, md: 26 }, letterSpacing: "-0.02em", lineHeight: 1.15 }}>{title}</Typography>
           {subtitle && <Typography sx={{ fontSize: 13.5, opacity: 0.8 }}>{subtitle}</Typography>}
         </Box>

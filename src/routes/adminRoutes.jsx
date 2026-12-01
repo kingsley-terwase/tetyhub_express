@@ -1,4 +1,4 @@
-import { AdminOrdersPage, AdminOverviewPage, AdminRolesPage, AdminSettingsPage, ListingModerationPage, SellerAprovalsPage } from "@/pages/dashboard";
+import { AdminOverviewPage, AdminRolesPage, AdminSettingsPage, ListingModerationPage, SellerAprovalsPage } from "@/pages/dashboard";
 import AdminsPage from "@/pages/dashboard/AdminDashboard/Admin";
 import AdminActivityLogPage from "@/pages/dashboard/AdminDashboard/AdminActivityLogPage";
 import AdminPermissionsPage from "@/pages/dashboard/AdminDashboard/AdminPermissions";
@@ -17,7 +17,11 @@ import ReviewsModerationPage from "@/pages/dashboard/AdminDashboard/ReviewsModer
 import SellersDirectory from "@/pages/dashboard/AdminDashboard/SellersDirectory";
 import SubcategoriesPage from "@/pages/dashboard/AdminDashboard/SubCategoriesPage";
 import SupportTicketsPage from "@/pages/dashboard/AdminDashboard/SupportTicketsPage";
-import OrderDetail from "@/pages/dashboard/SellerDashboard/OrderPage/OrderDetail";
+import CountriesPage from "@/pages/dashboard/AdminDashboard/CountriesPage";
+import { OrderDetailPage, OrdersListPage } from "@/pages/orders";
+import { NotificationsPage } from "@/pages/notifications";
+import { ProfilePage } from "@/pages/profile";
+import { gate } from "./gate";
 import { Route } from "react-router-dom";
 
 /** Route definitions (kept out of the main router so each file stays short). */
@@ -27,15 +31,15 @@ export function adminRoutes() {
       <Route path="/dashboard/admin" element={<AdminOverviewPage />} />
       <Route
         path="/dashboard/admin/orders"
-        element={<AdminOrdersPage />}
+        element={<OrdersListPage scope="admin" />}
       />
       <Route
         path="/dashboard/admin/orders/:id"
-        element={<OrderDetail />}
+        element={<OrderDetailPage scope="admin" backPath="/dashboard/admin/orders" />}
       />
       <Route
         path="/dashboard/admin/seller-approvals"
-        element={<SellerAprovalsPage />}
+        element={gate(<SellerAprovalsPage />, "Seller approvals")}
       />
       <Route
         path="/dashboard/admin/admin-roles"
@@ -55,7 +59,7 @@ export function adminRoutes() {
       <Route path="/dashboard/admin/admins/:adminId/permissions" element={<AdminPermissionsPage />} />
       <Route
         path="/dashboard/admin/listing-moderation"
-        element={<ListingModerationPage />}
+        element={gate(<ListingModerationPage />, "Listing moderation")}
       />
       <Route
         path="/dashboard/admin/categories"
@@ -63,28 +67,28 @@ export function adminRoutes() {
       />
       <Route
         path="/dashboard/admin/seller-directory"
-        element={<SellersDirectory />}
+        element={gate(<SellersDirectory />, "Seller directory")}
       />
       <Route
         path="/dashboard/admin/buyer-directory"
-        element={<BuyersDirectoryPage />}
+        element={gate(<BuyersDirectoryPage />, "Buyer directory")}
       />
       <Route
         path="/dashboard/admin/disputes"
-        element={<DisputesResolutionPage />}
+        element={gate(<DisputesResolutionPage />, "Disputes")}
       />
       <Route
         path="/dashboard/admin/payments"
-        element={<PaymentsPayoutsPage />}
+        element={gate(<PaymentsPayoutsPage />, "Payments & payouts")}
       />
       <Route
         path="/dashboard/admin/promotions"
-        element={<PromotionsCouponsPage />}
+        element={gate(<PromotionsCouponsPage />, "Promotions")}
       />
 
       <Route
         path="/dashboard/admin/kyc"
-        element={<KYCVerificationPage />}
+        element={gate(<KYCVerificationPage />, "KYC reviews")}
       />
       <Route
         path="/dashboard/admin/activity-log"
@@ -92,15 +96,15 @@ export function adminRoutes() {
       />
       <Route
         path="/dashboard/admin/analytics"
-        element={<AnalyticsReportsPage />}
+        element={gate(<AnalyticsReportsPage />, "Analytics")}
       />
       <Route
         path="/dashboard/admin/content-management"
-        element={<ContentManagementPage />}
+        element={gate(<ContentManagementPage />, "Content management")}
       />
       <Route
         path="/dashboard/admin/announcements"
-        element={<AnnouncementsPage />}
+        element={gate(<AnnouncementsPage />, "Announcements")}
       />
       <Route
         path="/dashboard/admin/support-tickets"
@@ -108,11 +112,14 @@ export function adminRoutes() {
       />
       <Route
         path="/dashboard/admin/reviews"
-        element={<ReviewsModerationPage />}
+        element={gate(<ReviewsModerationPage />, "Review moderation")}
       />
+      <Route path="/dashboard/admin/countries" element={<CountriesPage />} />
+      <Route path="/dashboard/admin/profile" element={<ProfilePage />} />
+      <Route path="/dashboard/admin/notifications" element={<NotificationsPage />} />
       <Route
         path="/dashboard/admin/settings"
-        element={<AdminSettingsPage />}
+        element={gate(<AdminSettingsPage />, "Settings")}
       />
     </>
   );

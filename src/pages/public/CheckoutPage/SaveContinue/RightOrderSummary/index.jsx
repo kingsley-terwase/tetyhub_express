@@ -2,11 +2,10 @@
 import { Box, Stack, Typography, InputBase } from "@mui/material";
 import { spacingTokens, radiusTokens, typefaces } from "@/lib/theme";
 import { money } from "../../lib";
-import { pop } from "../../data";
 import { CheckmarkCircle24Filled, Tag24Regular, Info24Regular, LockClosed24Regular, ShieldCheckmark24Regular } from "@fluentui/react-icons";
 import Row from "../../Row";
 
-export default function RightOrderSummary({ agreed, applyPromo, bg, border, canPlaceOrder, discount, fg, handlePlaceOrder, itemCount, items, main, navigate, placing, promo, promoError, promoInput, setAgreed, setPromo, setPromoInput, shippingFee, subtotal, total }) {
+export default function RightOrderSummary({ agreed, bg, border, canPlaceOrder, discount, fg, handlePlaceOrder, itemCount, items, main, navigate, placing, setAgreed, shippingFee, subtotal, total }) {
   return (
     <Box sx={{ order: { xs: 1, md: 2 }, position: { xs: "static", md: "sticky" }, top: spacingTokens.lg, alignSelf: "flex-start", minWidth: 0, width: "100%" }}>
       <Box sx={{ border: `1px solid ${border.primary}`, borderRadius: radiusTokens.md, p: { xs: 1.6, sm: spacingTokens.md ?? 2 }, mb: { xs: 2, sm: spacingTokens.md ?? 2 } }}>
@@ -38,35 +37,6 @@ export default function RightOrderSummary({ agreed, applyPromo, bg, border, canP
           ))}
         </Stack>
     
-        {promo ? (
-          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ backgroundColor: `${main.primary}0f`, border: `1px solid ${main.primary}33`, borderRadius: radiusTokens.sm ?? 8, px: 1.4, py: 0.9, mb: 1.6, animation: `${pop} 0.25s ease-out both` }}>
-            <Stack direction="row" alignItems="center" gap={0.6}>
-              <CheckmarkCircle24Filled style={{ fontSize: 15, color: main.primary }} />
-              <Typography sx={{ fontSize: 12, color: fg.primary, fontWeight: 600 }}>"{promo.code}" applied</Typography>
-            </Stack>
-            <Typography onClick={() => setPromo(null)} sx={{ fontSize: 11.5, color: fg.tertiary, cursor: "pointer" }}>
-              Remove
-            </Typography>
-          </Stack>
-        ) : (
-          <>
-            <Stack direction="row" alignItems="center" gap={1} sx={{ border: `1px solid ${border.primary}`, borderRadius: radiusTokens.sm ?? 8, px: 1.4, py: 0.9, mb: promoError ? 0.6 : 1.6, minWidth: 0 }}>
-              <Tag24Regular style={{ fontSize: 16, color: fg.secondary, flexShrink: 0 }} />
-              <InputBase
-                value={promoInput}
-                onChange={(e) => setPromoInput(e.target.value)}
-                placeholder="Promo code"
-                onKeyDown={(e) => e.key === "Enter" && applyPromo()}
-                sx={{ fontSize: 12.5, flexGrow: 1, color: fg.primary, minWidth: 0 }}
-              />
-              <Typography onClick={applyPromo} sx={{ fontSize: 12.5, fontWeight: 700, color: main.primary, cursor: "pointer", flexShrink: 0 }}>
-                Apply
-              </Typography>
-            </Stack>
-            {promoError && <Typography sx={{ fontSize: 11.5, color: "#d64545", mb: 1.6 }}>{promoError}</Typography>}
-          </>
-        )}
-    
         <Stack gap={1.1} sx={{ mb: 1.6 }}>
           <Row label={`Subtotal (${itemCount} item${itemCount === 1 ? "" : "s"})`} value={money(subtotal)} fg={fg} />
           {discount > 0 && <Row label="Discount" value={`− ${money(discount)}`} fg={fg} accent={main.primary} />}
@@ -93,7 +63,7 @@ export default function RightOrderSummary({ agreed, applyPromo, bg, border, canP
             {agreed && <Typography sx={{ fontSize: 11, color: "#fff", lineHeight: 1 }}>✓</Typography>}
           </Box>
           <Typography sx={{ fontSize: 12, color: fg.secondary, lineHeight: 1.5 }}>
-            I agree to TetyHub's Terms of Service and cancellation policy for this booking.
+            I agree to TetyHub's Terms of Service and cancellation policy for this order.
           </Typography>
         </Stack>
     
@@ -108,7 +78,7 @@ export default function RightOrderSummary({ agreed, applyPromo, bg, border, canP
         </Box>
     
         <Typography sx={{ fontSize: 11.5, color: fg.tertiary, textAlign: "center", mt: 1.4 }}>
-          {canPlaceOrder ? "Free cancellation up to 48 hours before your booking." : "Complete the steps above to proceed."}
+          {canPlaceOrder ? "Secure payment on Paystack — you'll confirm there." : "Complete the steps above to proceed."}
         </Typography>
       </Box>
     

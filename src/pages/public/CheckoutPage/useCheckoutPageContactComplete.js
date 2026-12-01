@@ -4,22 +4,25 @@ import { PAYMENT_METHODS } from "./data";
 import { makeIdempotencyKey } from "./lib";
 
 /** Part of useCheckoutPage: contactComplete, scheduleComplete, saveContact, saveSchedule… */
-export function useCheckoutPageContactComplete({ agreed, checkout, contact, items, loading, navigate, payment, placing, schedule, scheduleSaved, setContactSaved, setEditingContact, setEditingSchedule, setPlacing, setScheduleSaved, total }) {
+export function useCheckoutPageContactComplete({ agreed, checkout, delivery, contact, items, loading, navigate, payment, placing, schedule, setContactSaved, setEditingContact, setEditingSchedule, setPlacing, setScheduleSaved, total }) {
   const contactComplete =
     contact.firstname.trim() &&
     contact.lastname.trim() &&
+    contact.email.trim() &&
     contact.phone_one.trim() &&
     contact.address.trim() &&
     contact.city.trim() &&
     contact.state.trim() &&
     contact.country.trim();
-  const scheduleComplete = schedule.date && schedule.time;
+  const scheduleComplete = delivery.complete;
 
   const saveContact = () => {
     if (!contactComplete) return;
     setContactSaved(true);
     setEditingContact(false);
-    if (!scheduleSaved) setEditingSchedule(true);
+    // A new/changed address means new courier quotes — always re-confirm delivery.
+    setScheduleSaved(false);
+    setEditingSchedule(true);
   };
 
   const saveSchedule = () => {
@@ -53,6 +56,8 @@ export function useCheckoutPageContactComplete({ agreed, checkout, contact, item
       expected_currency: "NGN",
       expected_total: total.toFixed(2),
       idempotency_key: makeIdempotencyKey(),
+      // Courier quotes the buyer picked (omitted when nothing ships).
+      shipping_quote_ids: delivery.quoteIds.length ? delivery.quoteIds.join(",") : undefined,
     };
 
     const res = await checkout(orderDetails);
@@ -69,9 +74,9 @@ export function useCheckoutPageContactComplete({ agreed, checkout, contact, item
     }
 
     navigate("/order-confirmed", {
-      state: { orderId: res.result?.order_id, total, items, contact, schedule },
+      state: { orderId: res.result?.order_id },
     });
-  }, [canPlaceOrder, payment, contact, schedule, total, items, checkout, navigate]);
+  }, [canPlaceOrder, delivery.quoteIds, payment, contact, schedule, total, checkout, navigate, setPlacing]);
 
   return { canPlaceOrder, contactComplete, handlePlaceOrder, saveContact, saveSchedule, scheduleComplete };
 }

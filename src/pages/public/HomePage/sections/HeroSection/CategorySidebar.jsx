@@ -1,3 +1,4 @@
+import { paths } from "@/lib/slug";
 import { Box, Typography } from "@mui/material";
 import { ChevronRight24Regular, Sparkle24Filled } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +18,7 @@ export default function CategorySidebar({ categories }) {
     <Box sx={{ display: { xs: "none", lg: "block" }, height: 380, overflowY: "auto", py: 1, borderRadius: radius[8], backgroundColor: bg.tertiary, border: `1px solid ${border.secondary}` }} className="th-hide-scroll">
       <Typography sx={{ px: 2, py: 1, fontFamily: typefaces.display, fontWeight: 900, fontSize: 12, letterSpacing: ".1em", color: fg.tertiary }}>CATEGORIES</Typography>
       {row("services", <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 1, color: palette.accent }}><Sparkle24Filled style={{ fontSize: 18 }} /> Services · Book a pro</Box>, "/services")}
-      {categories.slice(0, 11).map((c) => row(c.id, c.name, `/category/${c.id}`))}
+      {categories.slice(0, 11).map((c) => row(c.id, c.name, paths.category(c)))}
       {row("all", "See all categories", "/categories", { color: palette.primary })}
     </Box>
   );

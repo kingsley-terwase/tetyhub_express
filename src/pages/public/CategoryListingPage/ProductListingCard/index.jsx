@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { paths } from "@/lib/slug";
 import { useState } from "react";
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -33,7 +34,7 @@ export default function ProductListingCard({ product }) {
 
   return (
     <Box
-      onClick={() => navigate(`/products/${product.id}`)}
+      onClick={() => navigate(paths.product(product))}
       sx={{
         position: "relative",
         cursor: "pointer",

@@ -33,9 +33,7 @@ function useVendorQuery(fetcher, deps = []) {
 
 export const useVendorOverview = () => useVendorQuery(() => vendorApi.overview());
 export const useVendorBookings = () => useVendorQuery(() => vendorApi.bookings());
-export const useVendorWallet = () => useVendorQuery(() => vendorApi.wallet());
-export const useVendorDisputes = () => useVendorQuery(() => vendorApi.disputes());
-export const useVendorVerification = () => useVendorQuery(() => vendorApi.verification());
+export const useVendorTransactions = () => useVendorQuery(() => vendorApi.transactions());
 
 /** Wraps a mutation with success/error toasts. */
 export function useVendorAction() {

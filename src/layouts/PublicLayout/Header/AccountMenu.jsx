@@ -8,7 +8,7 @@ import { palette, radius, typefaces } from "@/lib/theme";
 export default function AccountMenu({ header }) {
   const { fg, bg } = useColor();
   const [anchor, setAnchor] = useState(null);
-  const { isAuthenticated, displayName, navigate, goDashboard, logout } = header;
+  const { isAuthenticated, isCustomer, displayName, navigate, goDashboard, logout } = header;
   const close = () => setAnchor(null);
   const go = (fn) => () => { close(); fn(); };
 
@@ -34,7 +34,7 @@ export default function AccountMenu({ header }) {
         <ChevronDown24Regular style={{ fontSize: 16 }} />
       </Box>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={close} slotProps={{ paper: { sx: { mt: 1, minWidth: 200, borderRadius: radius[5] } } }}>
-        <MenuItem onClick={go(goDashboard)}><ListItemIcon><Apps24Regular style={{ fontSize: 20 }} /></ListItemIcon>Dashboard</MenuItem>
+        {!isCustomer && <MenuItem onClick={go(goDashboard)}><ListItemIcon><Apps24Regular style={{ fontSize: 20 }} /></ListItemIcon>Dashboard</MenuItem>}
         <MenuItem onClick={go(() => navigate("/account"))}><ListItemIcon><Person24Filled style={{ fontSize: 20 }} /></ListItemIcon>My account</MenuItem>
         <MenuItem onClick={go(logout)}><ListItemIcon><SignOut24Regular style={{ fontSize: 20 }} /></ListItemIcon>Log out</MenuItem>
       </Menu>

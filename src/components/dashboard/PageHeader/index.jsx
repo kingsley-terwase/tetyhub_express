@@ -17,7 +17,7 @@ function PageHeader({ title, subtitle, actions, eyebrow }) {
         <Typography component="h1" sx={{ fontFamily: typefaces.display, fontWeight: 800, fontSize: { xs: 24, md: 28 }, letterSpacing: "-0.025em", lineHeight: 1.2, color: fg.primary }}>
           {title}
         </Typography>
-        {subtitle && <Typography sx={{ mt: 0.75, fontSize: 14.5, color: fg.secondary, maxWidth: 640, lineHeight: 1.55 }}>{subtitle}</Typography>}
+        {subtitle && <Typography component="div" sx={{ mt: 0.75, fontSize: 14.5, color: fg.secondary, maxWidth: 640, lineHeight: 1.55 }}>{subtitle}</Typography>}
       </Box>
       {actions && <Stack direction="row" gap={1.25} flexWrap="wrap">{actions}</Stack>}
     </Stack>

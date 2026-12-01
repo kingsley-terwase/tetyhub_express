@@ -1,5 +1,5 @@
 import { TableRow, TableBody as RootTableBody, TableCell, Box, Typography } from "@mui/material";
-import { MoonLoader } from "react-spinners";
+import { TableRowsSkeleton } from "@/components/skeletons";
 
 /**
  * @param {Object} props
@@ -13,11 +13,7 @@ export default function TableBody({ children, count, message, span, loading = fa
   return (
     <RootTableBody>
       {loading ? (
-        <TableRow>
-          <TableCell colSpan={span} align="center">
-            <MoonLoader loading size={13}></MoonLoader>
-          </TableCell>
-        </TableRow>
+        <TableRowsSkeleton rows={6} cols={span || 5} />
       ) : Number(count || 0) === 0 ? (
         <TableRow>
           <TableCell colSpan={span} align="center">
@@ -28,11 +24,11 @@ export default function TableBody({ children, count, message, span, loading = fa
               justifyContent="center"
               gap="tight"
             >
-              <Typography fontSize="16px" fontWeight={600} lineHeight={1}>
-                404!
+              <Typography fontSize="16px" fontWeight={700} lineHeight={1}>
+                Nothing here yet
               </Typography>
               <Typography variant="body1" color="tertiary">
-                {message || "The data requested is not found."}
+                {message || "There is nothing to show right now."}
               </Typography>
             </Box>
           </TableCell>

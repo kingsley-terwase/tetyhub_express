@@ -1,3 +1,4 @@
+import { paths } from "@/lib/slug";
 import { Box, Stack, Typography } from "@mui/material";
 import { Clock24Regular, Location24Regular, ShieldCheckmark24Filled } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +12,7 @@ import Stars from "../Stars";
 export default function ServiceCard({ service, width }) {
   const navigate = useNavigate();
   const { bg, fg, border, theme } = useColor();
-  const open = () => navigate(`/service/${service.id}`, { state: { service } });
+  const open = () => navigate(paths.service(service), { state: { service } });
 
   return (
     <Box onClick={open} className="th-lift th-zoom" role="link" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && open()}

@@ -1,41 +1,19 @@
-import { useColor } from "@/contexts/color";
-import { spacingTokens } from "@/lib/theme";
 import { Box, Typography } from "@mui/material";
-import { PulseLoader } from "react-spinners";
+import { useColor } from "@/contexts/color";
+import { spacingTokens, typefaces } from "@/lib/theme";
+import LoaderMark from "@/Utils/AppLoader/LoaderMark";
 
 /**
- * A full-screen overlay loader component with a blur backdrop.
- *
- * @component
- * @param {Object} props
- * @param {boolean} [props.open=false] - Controls the visibility of the loader overlay.
- * @param {string} [props.message] - Optional text displayed below the spinner.
- * @returns {import("react").ReactNode|null} The loader overlay, or null if `open` is false.
- *
- * @example
- * <ScreenLoader open={isLoading} message="Fetching data..." />
+ * Overlay loader for blocking actions (saving, signing out…): the animated TetyHub mark over a blurred backdrop.
+ * @param {{ open?: boolean, message?: string }} props
  */
 export default function ScreenLoader({ open = false, message }) {
-  const { main, theme } = useColor();
-
-  return open ? (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        position: "fixed",
-        inset: 0,
-        zIndex: 9999,
-        backgroundColor: theme === "light" ? "rgba(255, 255, 255, 0.77)" : "rgba(0, 0, 0, 0.77)",
-        backdropFilter: "blur(8px)",
-        gap: spacingTokens.md,
-      }}
-    >
-      <Box component="img" src="/tetyhub-logo.png" height="30px" />
-      <PulseLoader loading={open} size={14} color={main.primary} />
-      {message && <Typography variant="caption">{message}</Typography>}
+  const { theme, fg } = useColor();
+  if (!open) return null;
+  return (
+    <Box role="status" sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "fixed", inset: 0, zIndex: 9999, gap: spacingTokens.sm, backdropFilter: "blur(8px)", backgroundColor: theme === "light" ? "rgba(255,255,255,0.8)" : "rgba(4,8,18,0.8)" }}>
+      <LoaderMark size={84} />
+      {message && <Typography sx={{ fontFamily: typefaces.display, fontWeight: 800, color: fg.primary }}>{message}</Typography>}
     </Box>
-  ) : null;
+  );
 }

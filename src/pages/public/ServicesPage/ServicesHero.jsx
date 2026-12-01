@@ -2,10 +2,9 @@ import { Box, InputBase, Stack } from "@mui/material";
 import { Search24Regular } from "@fluentui/react-icons";
 import { PageHero } from "@/components/marketing";
 import { palette, radius, typefaces } from "@/lib/theme";
-import { SERVICE_CATEGORIES } from "./data";
 
 /** Animated hero with live search and one-tap category chips. */
-export default function ServicesHero({ query, onQuery, category, onCategory }) {
+export default function ServicesHero({ query, onQuery, category, onCategory, categories = [] }) {
   return (
     <PageHero eyebrow="Book a pro" title="Find the right pro," accent="book in minutes." subtitle="Verified providers, fixed prices and your money protected until the job is done.">
       <Stack alignItems="center" gap={3}>
@@ -14,7 +13,7 @@ export default function ServicesHero({ query, onQuery, category, onCategory }) {
           <InputBase value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Try “deep cleaning”, “logo design” or “phone repair”" inputProps={{ "aria-label": "Search services" }} sx={{ flexGrow: 1, ml: 1.5, fontSize: 16, color: "#0B1B33" }} />
         </Box>
         <Box className="th-hide-scroll" sx={{ display: "flex", gap: 1, maxWidth: "100%", overflowX: "auto", pb: 0.5 }}>
-          {[{ id: "all", label: "All", icon: null }, ...SERVICE_CATEGORIES].map((c) => {
+          {[{ id: "all", label: "All", icon: null }, ...categories].map((c) => {
             const on = c.id === category;
             const Icon = c.icon;
             return (

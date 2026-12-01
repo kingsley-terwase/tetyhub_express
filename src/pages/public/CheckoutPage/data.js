@@ -11,13 +11,6 @@ export const pop = keyframes`
   100% { transform: scale(1); opacity: 1; }
 `;
 
-// Client-side only until a real coupon endpoint exists (confirmed: none yet).
-// The server's own `discount`/`coupon` fields always win if it ever returns
-// a non-zero discount — this just layers on top for now.
-export const PROMO_CODES = {
-  WELCOME10: 0.1,
-};
-
 // UI payment options, each mapped to the actual gateway string the checkout
 // API expects. Every option routes to "paystack" today since that's the
 // only gateway confirmed wired server-side.

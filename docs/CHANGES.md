@@ -1,3 +1,11 @@
+# What changed (round 3 — launch integration)
+
+* **API layer**: `src/services/api/*` (one module per domain, body encoding mirrors Postman) + `src/Hooks/api` (React Query wrappers). Every endpoint with a URL in the collection is wired — see `docs/API_COVERAGE.md`.
+* **New / rebuilt screens**: Orders (customer, seller, admin) with details, timeline, returns and reviews · Notifications (bell + page + inbox) · Profile, address book, devices, activity · Checkout with saved addresses and live courier quotes · Track order / Order confirmed on real data · Store page · Plan & billing · Seller verification (KYC) · Store settings · Admin support desk, activity log, countries, overview · Google sign-in callback · service bookmarks.
+* **Consistency**: one `FormModal` / `ConfirmActionModal`, plus `SelectInput`, `SwitchField`, `ImageField`, `Pager`, `InfoList`; shared status colours (`lib/statusTone.js`) and formatters (`lib/format.js`).
+* **No fake data in production**: modules without endpoints show a "Coming soon" page (`routes/gate.jsx`) and are hidden from navigation.
+* Bug fixes found along the way are listed in `docs/API_COVERAGE.md`.
+
 # What changed (round 2)
 
 * **Brand**: real TetyHub logos everywhere; colours sampled from the logo (blue `#0F4CA7`, orange `#F7941D`); font **Nunito**; all old BMG assets removed.

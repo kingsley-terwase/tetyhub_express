@@ -5,3 +5,4 @@ export { default as SectionBar } from "./SectionBar";
 export { default as Rail } from "./Rail";
 export { default as ProductCard } from "./ProductCard";
 export { default as ServiceCard } from "./ServiceCard";
+export { default as Reviews } from "./Reviews";

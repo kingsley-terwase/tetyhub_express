@@ -23,6 +23,7 @@ function normalizeItem(raw) {
     price: Number(raw.price ?? 0),
     qty: Number(raw.quantity ?? raw.qty ?? 1),
     sellerName: raw.seller_name ?? raw.seller?.name ?? null,
+    vendorId: raw.vendor_id ?? null,
   };
 }
 

@@ -1,41 +1,52 @@
-// @ts-nocheck
-import { useColor } from "@/contexts/color";
-import { useState, useMemo } from "react";
-import { Box } from "@mui/material";
-import { PageHeader } from "../data";
+import { useMemo, useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { History24Regular } from "@fluentui/react-icons";
+import { ActionButton, DataTable, EmptyState, FieldInput, InfoList, PageHeader, Pager, Panel, Pill } from "@/components/dashboard";
+import { TableRowsSkeleton } from "@/components/skeletons";
+import FormModal from "@/components/feature/FormModal";
+import { useAdminLog, useAdminLogs } from "@/Hooks/adminDesk";
+import { formatDateTime, safeJson } from "@/lib/format";
+import { statusLabel, toneFor } from "@/lib/statusTone";
 
-import { LOG } from "./data";
-import AdminActivityLogPagePart3 from "./AdminActivityLogPagePart3";
-import AdminActivityLogPagePart2 from "./AdminActivityLogPagePart2";
-import AdminActivityLogPagePart1 from "./AdminActivityLogPagePart1";
+const LIMIT = 20;
+const clean = (s = "") => s.replace(/\/V\d+\/api/i, "").trim();
 
+/** Platform audit trail. GET /admin/logs · GET /admin/logs/:id */
 export default function AdminActivityLogPage() {
-  const { fg, border } = useColor();
-  const [tab, setTab] = useState("all");
-  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(null);
+  const { data, loading, error, refetch } = useAdminLogs(page, LIMIT);
+  const { data: detail } = useAdminLog(open?.id);
+  const rows = useMemo(() => { const t = q.trim().toLowerCase(); return (data?.rows ?? []).filter((r) => !t || `${r.event} ${r.message} ${r.source} ${r.user_id}`.toLowerCase().includes(t)); }, [data, q]);
+  const d = safeJson(detail?.details?.details ?? detail?.details ?? open?.details?.details ?? open?.details);
 
-  const admins = useMemo(() => [...new Set(LOG.map((l) => l.admin))], []);
-
-  const filtered = LOG.filter(
-    (l) =>
-      (tab === "all" || l.type === tab) &&
-      (l.admin.toLowerCase().includes(query.toLowerCase()) ||
-        l.action.toLowerCase().includes(query.toLowerCase()) ||
-        l.target.toLowerCase().includes(query.toLowerCase())),
-  );
+  const cols = [
+    { key: "at", label: "When", render: (r) => <Typography sx={{ fontSize: 13, whiteSpace: "nowrap" }}>{formatDateTime(r.created_at)}</Typography> },
+    { key: "lvl", label: "Level", render: (r) => <Pill tone={toneFor(r.level)} dot>{statusLabel(r.level)}</Pill> },
+    { key: "ev", label: "Event", render: (r) => <Typography noWrap sx={{ maxWidth: 360, fontSize: 14, fontWeight: 600 }}>{clean(r.event)}</Typography> },
+    { key: "src", label: "Source", render: (r) => statusLabel(r.source) },
+    { key: "u", label: "User", render: (r) => (r.user_id ? `#${r.user_id}` : "System") },
+  ];
 
   return (
-    <Box>
-      <PageHeader
-        title="Activity Log"
-        subtitle="An audit trail of every action taken by your admin team."
-      />
-
-      <AdminActivityLogPagePart1 admins={admins} />
-
-      <AdminActivityLogPagePart2 query={query} setQuery={setQuery} setTab={setTab} tab={tab} />
-
-      <AdminActivityLogPagePart3 border={border} fg={fg} filtered={filtered} />
+    <Box sx={{ maxWidth: 1240, mx: "auto" }}>
+      <PageHeader eyebrow="Platform" title="Activity log" subtitle="Everything that's happened on the platform, newest first." actions={<Box sx={{ width: 260 }}><FieldInput value={q} onChange={setQ} placeholder="Filter this page…" /></Box>} />
+      <Panel padded={false}>
+        {loading ? <Box component="table" sx={{ width: "100%" }}><tbody><TableRowsSkeleton rows={8} cols={cols.length} /></tbody></Box>
+          : error ? <EmptyState icon={History24Regular} title="We couldn't load the log" body={error} action={<ActionButton onClick={() => refetch()}>Try again</ActionButton>} />
+          : <DataTable columns={cols} rows={rows} onRowClick={setOpen} empty={<EmptyState icon={History24Regular} title="No entries" body="Nothing matches on this page." />} />}
+        <Pager page={page} limit={LIMIT} total={data?.total ?? 0} onChange={setPage} />
+      </Panel>
+      <FormModal open={Boolean(open)} onClose={() => setOpen(null)} title="Log entry" caption={open ? formatDateTime(open.created_at) : undefined}>
+        <InfoList columns={1} items={[
+          { label: "Event", value: clean(open?.event) }, { label: "Message", value: clean(open?.message) },
+          { label: "Level", value: statusLabel(open?.level) }, { label: "Source", value: statusLabel(open?.source) },
+          { label: "User", value: open?.user_id ? `#${open.user_id}` : "System" },
+          { label: "Status code", value: d.statusCode ?? open?.status_code }, { label: "Role", value: d.role },
+          { label: "Request ID", value: d.requestId ?? open?.request_id },
+        ]} />
+      </FormModal>
     </Box>
   );
 }

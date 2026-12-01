@@ -1,4 +1,4 @@
-import { GridRegular, PersonAvailableRegular, CubeRegular, StoreMicrosoftRegular, PersonRegular, ImageMultipleRegular, ShoppingBagRegular, WalletRegular, TagRegular, CurrencyDollarRupeeRegular, DocumentTextRegular, HistoryRegular, DataBarVerticalRegular, ImageRegular, MegaphoneRegular, WarningRegular, StarRegular, ChatRegular, SettingsRegular } from "@fluentui/react-icons";
+import { GlobeRegular, GridRegular, PersonAvailableRegular, CubeRegular, StoreMicrosoftRegular, PersonRegular, ImageMultipleRegular, ShoppingBagRegular, WalletRegular, TagRegular, CurrencyDollarRupeeRegular, DocumentTextRegular, HistoryRegular, DataBarVerticalRegular, ImageRegular, MegaphoneRegular, WarningRegular, StarRegular, ChatRegular, SettingsRegular } from "@fluentui/react-icons";
 
 export const admin = [
     {
@@ -8,7 +8,7 @@ export const admin = [
     },
     {
       label: "Seller Approvals",
-      path: "/dashboard/admin/seller-approvals",
+      path: "/dashboard/admin/seller-approvals", mock: true,
       icon: PersonAvailableRegular,
     },
     {
@@ -38,17 +38,17 @@ export const admin = [
     },
     {
       label: "Seller Directories",
-      path: "/dashboard/admin/seller-directory",
+      path: "/dashboard/admin/seller-directory", mock: true,
       icon: StoreMicrosoftRegular,
     },
     {
       label: "Buyer Directories",
-      path: "/dashboard/admin/buyer-directory",
+      path: "/dashboard/admin/buyer-directory", mock: true,
       icon: PersonRegular,
     },
     {
       label: "Listing Moderation",
-      path: "/dashboard/admin/listing-moderation",
+      path: "/dashboard/admin/listing-moderation", mock: true,
       icon: ImageMultipleRegular,
     },
     {
@@ -58,13 +58,18 @@ export const admin = [
     },
     {
       label: "Payments",
-      path: "/dashboard/admin/payments",
+      path: "/dashboard/admin/payments", mock: true,
       icon: WalletRegular,
     },
     {
       label: "Promotions",
-      path: "/dashboard/admin/promotions",
+      path: "/dashboard/admin/promotions", mock: true,
       icon: TagRegular,
+    },
+    {
+      label: "Countries",
+      path: "/dashboard/admin/countries",
+      icon: GlobeRegular,
     },
     {
       label: "Currency",
@@ -73,7 +78,7 @@ export const admin = [
     },
     {
       label: "Kyc",
-      path: "/dashboard/admin/kyc",
+      path: "/dashboard/admin/kyc", mock: true,
       icon: DocumentTextRegular,
     },
     {
@@ -83,27 +88,27 @@ export const admin = [
     },
     {
       label: "Analytics",
-      path: "/dashboard/admin/analytics",
+      path: "/dashboard/admin/analytics", mock: true,
       icon: DataBarVerticalRegular,
     },
     {
       label: "Content Management",
-      path: "/dashboard/admin/content-management",
+      path: "/dashboard/admin/content-management", mock: true,
       icon: ImageRegular,
     },
     {
       label: "Announcements",
-      path: "/dashboard/admin/announcements",
+      path: "/dashboard/admin/announcements", mock: true,
       icon: MegaphoneRegular,
     },
     {
       label: "Disputes",
-      path: "/dashboard/admin/disputes",
+      path: "/dashboard/admin/disputes", mock: true,
       icon: WarningRegular,
     },
     {
       label: "Reviews",
-      path: "/dashboard/admin/reviews",
+      path: "/dashboard/admin/reviews", mock: true,
       icon: StarRegular,
     },
     {
@@ -113,7 +118,7 @@ export const admin = [
     },
     {
       label: "Settings",
-      path: "/dashboard/admin/settings",
+      path: "/dashboard/admin/settings", mock: true,
       icon: SettingsRegular,
     },
   ];

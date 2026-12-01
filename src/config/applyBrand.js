@@ -53,6 +53,8 @@ export function applyBrandVariables(mode = "light") {
     "--th-text": s.text,
     "--th-text-secondary": s.textSecondary,
     "--th-radius": `${shape.radius}px`,
+    "--th-bone": mode === "dark" ? "rgba(160, 180, 220, .12)" : "rgba(127, 140, 165, .16)",
+    "--th-bone-glow": mode === "dark" ? "rgba(255, 255, 255, .08)" : "rgba(255, 255, 255, .6)",
   };
   Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
   root.setAttribute("data-theme", mode);
