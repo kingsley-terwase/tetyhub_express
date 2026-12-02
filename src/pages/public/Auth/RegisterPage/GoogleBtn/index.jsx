@@ -8,7 +8,8 @@ export default function GoogleAuthButton() {
     const { fg, border } = useColor();
 
     const handleGoogleAuth = () => {
-        window.location.href = `${import.meta.env.VITE_API_URL}/auth/google`;
+        const API = import.meta.env.VITE_API_URL || "https://tetyhub-server.onrender.com/v1/api";
+        window.location.href = `${API}/auth/google`;
     };
 
     return (

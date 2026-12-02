@@ -3,7 +3,7 @@ import { useAuthStore } from "../store/auth";
 
 const axiosInstance = axios.create({
   // @ts-ignore
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/v1/api",
+  baseURL: import.meta.env.VITE_API_URL || "https://tetyhub-server.onrender.com/v1/api",
   withCredentials: true,
 });
 
