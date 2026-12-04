@@ -7,7 +7,7 @@ import { MOCK_SERVICES } from "@/mocks/marketplace";
 import { USE_SAMPLE_DATA } from "@/config/platform";
 
 /** Public services list — GET /services. Sample data is only used when VITE_USE_SAMPLE_DATA=true. */
-export function useServices(params = { limit: 100, offset: 0 }) {
+export function useServices(params = { limit: 50, offset: 0 }) {
   const key = JSON.stringify(params);
   const [state, setState] = useState({ loading: true, services: [], error: null });
   useEffect(() => {

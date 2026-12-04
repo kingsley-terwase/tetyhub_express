@@ -28,6 +28,7 @@ export default function NotificationProvider({ children }) {
      * @param {import('@/types/global.d').NotificationOptions} [options]
      */
     (message, variant = "info", options = {}) => {
+      // Toasts leave on their own after 4s. duration: 0 keeps one open.
       const { duration = 4000, priority = 0 } = options;
 
       const notification = {

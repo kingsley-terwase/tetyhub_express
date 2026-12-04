@@ -53,3 +53,18 @@
 
 .th-bone { position: relative; overflow: hidden; background: var(--th-bone, rgba(127, 140, 165, .16)) }
 .th-bone::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--th-bone-glow, rgba(255, 255, 255, .55)), transparent); animation: th-sweep 1.5s ease-in-out infinite }
+
+/* App loader: the wordmark breathes while the page behind it stays visible but blurred */
+@keyframes th-logo-breathe { 0%, 100% { transform: scale(1); opacity: .92 } 50% { transform: scale(1.06); opacity: 1 } }
+.th-logo-breathe { animation: th-logo-breathe 1.8s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .th-logo-breathe { animation: none } }
+
+/* Loader logo: gentle float + breathe, a glow that pulses behind it, and a light that sweeps across the letters */
+@keyframes th-loader-pulse { 0%, 100% { opacity: .55; transform: scale(.96) } 50% { opacity: 1; transform: scale(1.03) } }
+@keyframes th-loader-float { 0%, 100% { transform: translateY(0) scale(1) } 50% { transform: translateY(-8px) scale(1.045) } }
+@keyframes th-loader-glow { 0%, 100% { opacity: .55; transform: scale(.92) } 50% { opacity: 1; transform: scale(1.08) } }
+@keyframes th-loader-shine { 0% { background-position: 220% 0 } 100% { background-position: -120% 0 } }
+.th-loader-logo { animation: th-loader-pulse 1.6s ease-in-out infinite; will-change: transform, opacity }
+.th-loader-glow { animation: th-loader-glow 2.2s ease-in-out infinite }
+.th-loader-shine { background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%); background-size: 220% 100%; background-repeat: no-repeat; animation: th-loader-shine 1.9s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .th-loader-logo, .th-loader-glow, .th-loader-shine { animation: none } }

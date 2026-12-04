@@ -1,3 +1,11 @@
+# What changed (round 4 — polish)
+
+* Checkout shipping now uses the generic `POST /cart/shipping-rates` (single call).
+* Header: Categories dropdown closes on any outside click / Esc (the click-away listener had no ref target). Sellers and admins see **Dashboard** (and Log out) only — no "My account"; `/account` is customer-only.
+* Toasts auto-dismiss after 8s (10s for errors) and pause on hover; the `duration` option was previously ignored.
+* New slim header + footer (`layouts/FocusLayout`) for cart, checkout, order confirmation and order tracking — logo, Cart → Checkout → Confirmation steps, secure badge, help, account, cart.
+* App loader: real TetyHub wordmark (same file as the homepage header) over a translucent, blurred backdrop; the old "T" mark loader and the duplicate loader files were removed.
+
 # What changed (round 3 — launch integration)
 
 * **API layer**: `src/services/api/*` (one module per domain, body encoding mirrors Postman) + `src/Hooks/api` (React Query wrappers). Every endpoint with a URL in the collection is wired — see `docs/API_COVERAGE.md`.

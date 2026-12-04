@@ -41,7 +41,7 @@ export default function YourCartIs({ bg, fg, main, navigate }) {
           product to get started.
         </Typography>
         <Box
-          onClick={() => navigate("/products")}
+          onClick={() => navigate("/categories")}
           sx={{
             mt: 1,
             display: "inline-flex",

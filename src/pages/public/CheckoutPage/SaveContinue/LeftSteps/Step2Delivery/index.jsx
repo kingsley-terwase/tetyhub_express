@@ -1,8 +1,10 @@
 // @ts-nocheck
+import { useEffect, useState } from "react";
 import StepShell from "../../../StepShell";
 import { Stack, Typography, Box, InputBase, Skeleton } from "@mui/material";
 import { radiusTokens, typefaces } from "@/lib/theme";
 import { formatMoney } from "@/lib/format";
+import { SelectInput } from "@/components/dashboard";
 
 const tag = (t) => ({ fastest: "Fastest", cheapest: "Cheapest" }[t] ?? t);
 
@@ -17,6 +19,21 @@ function Option({ o, picked, onPick, border, fg, main }) {
       </Stack>
       <Typography sx={{ fontSize: 13.5, fontWeight: 800, color: fg.primary, whiteSpace: "nowrap" }}>{formatMoney(o.amount, o.currency)}</Typography>
     </Box>
+  );
+}
+
+
+/** "Rates refresh in 12s" — quotes expire within seconds, so the buyer can see (and trigger) the renewal. */
+function RatesTimer({ delivery, fg, main }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  if (!delivery.fetchedAt) return null;
+  const left = Math.max(0, Math.ceil((delivery.fetchedAt + delivery.ttlMs - now) / 1000));
+  return (
+    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.2 }}>
+      <Typography sx={{ fontSize: 11.5, color: fg.tertiary }}>{delivery.refreshing ? "Updating prices…" : left > 0 ? `Prices refresh in ${left}s` : "Refreshing prices…"}</Typography>
+      <Typography onClick={() => !delivery.refreshing && delivery.refresh({ background: true })} sx={{ fontSize: 12, fontWeight: 700, color: main.primary, cursor: delivery.refreshing ? "default" : "pointer", opacity: delivery.refreshing ? 0.5 : 1 }}>Refresh rates</Typography>
+    </Stack>
   );
 }
 
@@ -38,8 +55,13 @@ export default function Step2Delivery({ border, contactSaved, delivery, editingS
             : delivery.error ? <Box><Typography sx={{ fontSize: 13, color: "#d64545", mb: 1 }}>{delivery.error}</Typography><Typography onClick={delivery.retry} sx={{ fontSize: 13, fontWeight: 700, color: main.primary, cursor: "pointer" }}>Try again</Typography></Box>
             : (
               <Stack gap={1.8}>
+                {delivery.categoryId && (
+                  <SelectInput label="What are you ordering?" helper="The seller hasn't set a package type, so pick the closest one to get accurate courier prices." value={delivery.categoryId} onChange={(v) => delivery.setCategory(Number(v))} options={delivery.categories.map((c) => ({ value: c.category_id, label: c.category }))} />
+                )}
+                <RatesTimer delivery={delivery} fg={fg} main={main} />
                 {delivery.packages.map((p, i) => (
                   <Box key={p.package_group_key}>
+                    {delivery.sellerNames[p.vendor_id] && <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.4, textTransform: "uppercase", color: fg.tertiary, mb: 0.3 }}>Sold by {delivery.sellerNames[p.vendor_id]}</Typography>}
                     <Typography sx={{ fontSize: 12, fontWeight: 700, color: fg.secondary, mb: 0.75 }}>{delivery.packages.length > 1 ? `Package ${i + 1}: ` : ""}{(p.items ?? []).map((it) => `${it.name} ×${it.quantity}`).join(", ")}</Typography>
                     <Stack gap={0.9}>{p.options.map((o) => <Option key={o.quote_id} o={o} picked={delivery.selected[p.package_group_key] === o.quote_id} onPick={() => delivery.pick(p.package_group_key, o.quote_id)} {...{ border, fg, main }} />)}</Stack>
                   </Box>

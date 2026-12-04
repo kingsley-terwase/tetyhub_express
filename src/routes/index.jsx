@@ -3,7 +3,7 @@ import { DashboardLayout } from "@/layouts";
 // import { CompanyAccountPage, VendorAccountPage } from "@/pages/settings";
 import { useAuthStore } from "@/store/auth";
 import { isAdminRole, isVendorRole, isCustomerRole } from "@/lib/roles";
-import { publicRoutes } from "./publicRoutes";
+import { focusRoutes, publicRoutes } from "./publicRoutes";
 import { authRoutes } from "./authRoutes";
 import { sellerRoutes } from "./sellerRoutes";
 import { customerRoutes } from "./customerRoutes";
@@ -32,6 +32,7 @@ export default function Routes() {
   return (
     <BaseRoutes>
       {publicRoutes()}
+      {focusRoutes()}
       {/*  */}
       {/* <Route element={<AuthLayout />}> */}
       {authRoutes()}

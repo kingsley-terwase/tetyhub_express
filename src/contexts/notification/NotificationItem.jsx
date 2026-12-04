@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {
   CheckmarkCircleRegular,
   InfoRegular,
@@ -13,7 +14,17 @@ import {
  * @param {React.CSSProperties} props.style
  */
 export default function NotificationItem({ notification, onClose, style }) {
-  const { message, variant } = notification;
+  const { message, variant, duration } = notification;
+
+  // Auto-dismiss after `duration` ms (0 = stay until closed). Hovering pauses the countdown.
+  const [paused, setPaused] = useState(false);
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
+  useEffect(() => {
+    if (paused || !duration) return undefined;
+    const timer = setTimeout(() => closeRef.current(), duration);
+    return () => clearTimeout(timer);
+  }, [paused, duration]);
 
   const icons = {
     success: <CheckmarkCircleRegular />,
@@ -23,7 +34,7 @@ export default function NotificationItem({ notification, onClose, style }) {
   };
 
   return (
-    <div className={`notification notification-${variant}`} style={style}>
+    <div className={`notification notification-${variant}`} style={style} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="notification-left">
         <div className={`notification-icon notification-icon-${variant}`}>{icons[variant]}</div>
 

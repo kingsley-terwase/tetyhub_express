@@ -10,6 +10,7 @@ import { NotificationProvider } from "./contexts/notification";
 import { BackToTopBtn } from "./components/ui";
 import ScrollToTop from "./components/shell/ScrollToTop";
 import ChatWidget from "./components/support/ChatWidget";
+import PaymentReturnRedirect from "./components/shell/PaymentReturnRedirect";
 
 function App() {
   const colors = useColor();
@@ -28,6 +29,7 @@ function App() {
           <ThemeProvider theme={dashboardTheme}>
             <CssBaseline />
             <ScrollToTop />
+            <PaymentReturnRedirect />
             <Routes />
             <ChatWidget />
             <BackToTopBtn />

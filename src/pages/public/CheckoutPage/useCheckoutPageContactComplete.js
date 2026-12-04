@@ -1,10 +1,12 @@
 // @ts-nocheck
 import { useCallback } from "react";
 import { PAYMENT_METHODS } from "./data";
-import { makeIdempotencyKey } from "./lib";
+import { makeIdempotencyKey, normalizeCart } from "./lib";
+import { useNotification } from "@/contexts/notification";
 
 /** Part of useCheckoutPage: contactComplete, scheduleComplete, saveContact, saveSchedule… */
 export function useCheckoutPageContactComplete({ agreed, checkout, delivery, contact, items, loading, navigate, payment, placing, schedule, setContactSaved, setEditingContact, setEditingSchedule, setPlacing, setScheduleSaved, total }) {
+  const { error: notifyError } = useNotification();
   const contactComplete =
     contact.firstname.trim() &&
     contact.lastname.trim() &&
@@ -38,6 +40,26 @@ export function useCheckoutPageContactComplete({ agreed, checkout, delivery, con
     if (!canPlaceOrder) return;
     setPlacing(true);
 
+    // Courier quote ids expire within seconds — renew them right now and use what comes back, not what was on screen.
+    let quoteIds = [];
+    let freshTotal = total;
+    if (items.length) {
+      const fresh = await delivery.refresh({ background: true });
+      if (!fresh.success) {
+        setPlacing(false);
+        notifyError(fresh.message || "We couldn't confirm your delivery price. Please try again.");
+        return;
+      }
+      quoteIds = fresh.quoteIds;
+      if (fresh.preview) freshTotal = normalizeCart(fresh.preview).total;
+      // Delivery price moved while the buyer was reading — show the new total instead of charging a different amount.
+      if (Math.abs(freshTotal - total) > 0.009) {
+        setPlacing(false);
+        notifyError("Delivery pricing was updated. Please check your new total and place the order again.");
+        return;
+      }
+    }
+
     const activeGateway = PAYMENT_METHODS.find((m) => m.key === payment)?.gateway ?? "paystack";
 
     const orderDetails = {
@@ -54,10 +76,10 @@ export function useCheckoutPageContactComplete({ agreed, checkout, delivery, con
       email: contact.email,
       gateway: activeGateway,
       expected_currency: "NGN",
-      expected_total: total.toFixed(2),
+      expected_total: freshTotal.toFixed(2),
       idempotency_key: makeIdempotencyKey(),
       // Courier quotes the buyer picked (omitted when nothing ships).
-      shipping_quote_ids: delivery.quoteIds.length ? delivery.quoteIds.join(",") : undefined,
+      shipping_quote_ids: quoteIds.length ? quoteIds.join(",") : undefined,
     };
 
     const res = await checkout(orderDetails);
@@ -67,6 +89,11 @@ export function useCheckoutPageContactComplete({ agreed, checkout, delivery, con
     if (!res.success) return;
 
     const authorizationUrl = res.result?.payment?.authorization_url;
+    const placedOrderId = res.result?.order_id ?? res.result?.order?.id;
+    if (placedOrderId) {
+      // Survives the round-trip to Paystack so the confirmation page can find this exact order.
+      try { sessionStorage.setItem("th_pending_order", String(placedOrderId)); } catch { /* storage blocked */ }
+    }
     if (authorizationUrl) {
       // Real navigation away from the app, not a client-side route.
       window.location.href = authorizationUrl;
@@ -74,9 +101,9 @@ export function useCheckoutPageContactComplete({ agreed, checkout, delivery, con
     }
 
     navigate("/order-confirmed", {
-      state: { orderId: res.result?.order_id },
+      state: { orderId: placedOrderId },
     });
-  }, [canPlaceOrder, delivery.quoteIds, payment, contact, schedule, total, checkout, navigate, setPlacing]);
+  }, [canPlaceOrder, delivery, items.length, notifyError, payment, contact, schedule, total, checkout, navigate, setPlacing]);
 
   return { canPlaceOrder, contactComplete, handlePlaceOrder, saveContact, saveSchedule, scheduleComplete };
 }

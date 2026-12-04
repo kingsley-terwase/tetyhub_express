@@ -76,7 +76,7 @@ Generated from `TETYHUB_postman_collection.json` (126 requests) against the code
 | PRODUCTS/Web | remove from cart | `DELETE /cart/items/remove/:id` | `Hooks/cart/useCart.js` |
 | PRODUCTS/Web | update cart | `PATCH /cart/items/update` | `Hooks/cart/useCart.js` |
 | PRODUCTS/Web | checkout preview | `GET /cart/preview-checkout` | `services/api/shipping.js` |
-| PRODUCTS/Web | shipping rates | `POST /cart/shipping-rates` | `per-vendor variant /cart/shipping-rates/:vendorId used in checkout (services/api/shipping.js)` |
+| PRODUCTS/Web | shipping rates | `POST /cart/shipping-rates` | `services/api/shipping.js → pages/public/CheckoutPage/useCheckoutDelivery.js (single call, one package per seller)` |
 | PRODUCTS/Web | shipping rates | `POST /cart/shipping-rates/:n` | `services/api/shipping.js` |
 | PRODUCTS/Web | read | `GET /products` | `Hooks/marketplace.js` |
 | PRODUCTS/Web | featured products | `GET /products/featured` | `Hooks/marketplace.js` |
@@ -154,7 +154,7 @@ Generated from `TETYHUB_postman_collection.json` (126 requests) against the code
 
 `PRODUCTS/Vendor update (GET)`, `ADMINS invite`, `TRANSACTIONS read`, `TRANSACTIONS view`, `SUBSCRIPTION/Vendor downgrade`, `SUBSCRIPTION/Admin read`, `SUBSCRIPTION/Admin create`, `LOGISTICS shippments`, `ORDERS/Vendor read`.
 
-`POST /cart/shipping-rates` (generic) and `GET /vendor/shipping-categories` are implemented in `services/api/shipping.js` but not surfaced in the UI: product create has no shipping-category field and checkout rates are requested per seller.
+Checkout now uses the generic **`POST /cart/shipping-rates`** (one call prices every seller's package). The per-seller variant `/cart/shipping-rates/:vendorId` is not used. As a safety net only, if that call ever answers *"A ShipBubble category is missing…"*, checkout retries once with `category_id` = Light weight items and shows a “What are you ordering?” selector (`GET /vendor/shipping-categories`, with a built-in fallback list for buyers). Ideally the backend lets sellers set a category on products.
 
 ## Used by the app but not in Postman (kept, unchanged)
 

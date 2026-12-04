@@ -184,7 +184,8 @@ export const useCart = () => {
             const errorMessage = getErrorMessage(error, "Could not load checkout preview");
             if (!silent) notifyError(errorMessage);
             setCartState({ loading: false });
-            return { success: false, message: errorMessage };
+            // status lets callers tell "quotes expired" (409) apart from a real failure.
+            return { success: false, message: errorMessage, status: error.response?.status };
         }
     }, [notifyError]);
 

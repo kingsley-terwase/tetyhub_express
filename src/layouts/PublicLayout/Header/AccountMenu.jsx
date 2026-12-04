@@ -4,7 +4,7 @@ import { Apps24Regular, ChevronDown24Regular, Person24Filled, SignOut24Regular }
 import { useColor } from "@/contexts/color";
 import { palette, radius, typefaces } from "@/lib/theme";
 
-/** "Login / Sign up" for guests; avatar dropdown (dashboard, account, logout) when signed in. */
+/** "Login / Sign up" for guests; signed in: customers get My account, sellers/admins get Dashboard only (plus Log out). */
 export default function AccountMenu({ header }) {
   const { fg, bg } = useColor();
   const [anchor, setAnchor] = useState(null);
@@ -35,7 +35,7 @@ export default function AccountMenu({ header }) {
       </Box>
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={close} slotProps={{ paper: { sx: { mt: 1, minWidth: 200, borderRadius: radius[5] } } }}>
         {!isCustomer && <MenuItem onClick={go(goDashboard)}><ListItemIcon><Apps24Regular style={{ fontSize: 20 }} /></ListItemIcon>Dashboard</MenuItem>}
-        <MenuItem onClick={go(() => navigate("/account"))}><ListItemIcon><Person24Filled style={{ fontSize: 20 }} /></ListItemIcon>My account</MenuItem>
+        {isCustomer && <MenuItem onClick={go(() => navigate("/account"))}><ListItemIcon><Person24Filled style={{ fontSize: 20 }} /></ListItemIcon>My account</MenuItem>}
         <MenuItem onClick={go(logout)}><ListItemIcon><SignOut24Regular style={{ fontSize: 20 }} /></ListItemIcon>Log out</MenuItem>
       </Menu>
     </>

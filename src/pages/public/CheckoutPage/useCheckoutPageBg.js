@@ -19,18 +19,13 @@ export function useCheckoutPageBg() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [loadError, setLoadError] = useState("");
 
-  // Preview first (it can carry a real shipping fee / discount), falling
-  // back to the plain cart endpoint if preview isn't available.
+  // Load the plain cart first. /cart/preview-checkout needs live courier quote ids and answers 409
+  // without them, so it is only called by the delivery step once the buyer has courier quotes.
   useEffect(() => {
     (async () => {
       setLoadError("");
-      let res = await fetchCheckoutPreview({ silent: true });
-      if (!res?.success) {
-        res = await fetchCart({ silent: true });
-      }
-      if (!res?.success) {
-        setLoadError(res?.message || "We couldn't load your order details.");
-      }
+      const res = await fetchCart({ silent: true });
+      if (!res?.success) setLoadError(res?.message || "We couldn't load your order details.");
       setHasLoaded(true);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -101,7 +96,7 @@ export function useCheckoutPageBg() {
   }, [addresses]);
 
   // ---- courier quotes ----
-  const delivery = useCheckoutDelivery({ items, contact, active: contactSaved && !editingContact, fetchCheckoutPreview });
+  const delivery = useCheckoutDelivery({ items, contact, active: contactSaved && !editingContact, live: contactSaved && !editingContact && editingSchedule, fetchCheckoutPreview });
 
   return { addresses, agreed, bg, border, card, checkout, delivery, pickAddress, contact, contactSaved, discount, editingContact, editingSchedule, fetchCart, fetchCheckoutPreview, fg, hasLoaded, itemCount, items, loadError, loading, main, navigate, payment, placing, schedule, scheduleSaved, setAgreed, setCard, setContact, setContactSaved, setEditingContact, setEditingSchedule, setHasLoaded, setLoadError, setPayment, setPlacing, setSchedule, setScheduleSaved, shippingFee, subtotal, total };
 }

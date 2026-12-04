@@ -1,50 +1,37 @@
 import { useEffect, useState } from "react";
-import { Box, Typography } from "@mui/material";
-import { Logo } from "@/components/brand";
-import { alpha, identity, surfaces } from "@/config/brand";
-import { palette, radius, typefaces } from "@/lib/theme";
-import LoaderMark from "./LoaderMark";
+import { Box } from "@mui/material";
+import { useColor } from "@/contexts/color";
 
-const MESSAGES = ["Warming up the marketplace…", "Fetching the best deals…", "Lining up trusted pros…", "Almost there…"];
+// The same logo files the site headers use.
+const LOGO = { light: "/tetyhub-wordmark.png", dark: "/tetyhub-wordmark-light.png" };
 
 /**
- * Full-screen branded loader. `show` toggles it; it fades out gracefully and calls `onHidden`.
- * `progress` (0–100) switches the bar from indeterminate to determinate.
+ * Logo-only loader: the TetyHub logo gently breathing on the page background.
+ * No bar, no messages, no blur. `show` toggles it; it fades out and calls `onHidden`.
+ * `tagline` / `progress` are still accepted by existing callers but intentionally not displayed
+ * (the tagline is kept as the screen-reader label).
  */
-export default function AppLoader({ show = true, progress, onHidden, tagline }) {
+export default function AppLoader({ show = true, onHidden, tagline }) {
+  const { theme, bg } = useColor();
+  const dark = theme === "dark";
   const [exiting, setExiting] = useState(false);
   const [mounted, setMounted] = useState(show);
-  const [msg, setMsg] = useState(0);
 
   useEffect(() => {
     if (!show && mounted) {
       setExiting(true);
-      const t = setTimeout(() => { setMounted(false); onHidden?.(); }, 520);
+      const t = setTimeout(() => { setMounted(false); onHidden?.(); }, 320);
       return () => clearTimeout(t);
     }
     if (show) { setMounted(true); setExiting(false); }
     return undefined;
   }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    const t = setInterval(() => setMsg((m) => (m + 1) % MESSAGES.length), 1800);
-    return () => clearInterval(t);
-  }, []);
-
   if (!mounted) return null;
-  const determinate = typeof progress === "number";
 
   return (
-    <Box role="status" aria-live="polite" sx={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, overflow: "hidden", backgroundColor: surfaces.light.page, backgroundImage: `radial-gradient(60% 50% at 20% 15%, ${alpha(palette.primary, 0.12)}, transparent 70%), radial-gradient(50% 50% at 85% 85%, ${alpha(palette.accent, 0.18)}, transparent 70%)`, opacity: exiting ? 0 : 1, transform: exiting ? "scale(1.04)" : "scale(1)", transition: "opacity .5s ease, transform .5s ease", pointerEvents: exiting ? "none" : "auto" }}>
-      <LoaderMark />
-      <Logo size={40} />
-      <Box sx={{ width: 220, height: 6, borderRadius: radius.full, overflow: "hidden", backgroundColor: alpha(palette.primary, 0.12) }}>
-        <Box sx={{ height: "100%", borderRadius: radius.full, background: `linear-gradient(90deg, ${palette.primary}, ${palette.accent})`, ...(determinate ? { width: `${Math.max(4, Math.min(100, progress))}%`, transition: "width .3s ease" } : { width: "38%", animation: "th-load-bar 1.3s ease-in-out infinite" }) }} />
-      </Box>
-      <Typography key={msg} className="th-slide-up" sx={{ fontFamily: typefaces.display, fontWeight: 700, fontSize: 14.5, color: surfaces.light.textSecondary }}>
-        {tagline ?? MESSAGES[msg]}
-      </Typography>
-      <Typography sx={{ position: "absolute", bottom: 24, fontSize: 12, color: surfaces.light.textTertiary }}>{identity.name} · {identity.tagline}</Typography>
+    <Box role="status" aria-live="polite" aria-label={tagline ?? "Loading"} sx={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", px: 2, boxSizing: "border-box", backgroundColor: bg?.primary ?? (dark ? "#0b1220" : "#fff"), opacity: exiting ? 0 : 1, transition: "opacity .32s ease", pointerEvents: exiting ? "none" : "auto" }}>
+      <Box component="img" className="th-loader-logo" src={dark ? LOGO.dark : LOGO.light} alt="TetyHub" draggable={false} sx={{ display: "block", height: { xs: 44, sm: 56, md: 64 }, width: "auto", maxWidth: "80vw", userSelect: "none" }} />
     </Box>
   );
 }

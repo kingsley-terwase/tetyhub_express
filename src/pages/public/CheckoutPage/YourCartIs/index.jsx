@@ -13,7 +13,7 @@ export default function YourCartIs({ bg, fg, main, navigate }) {
           Add something to your cart before checking out.
         </Typography>
         <Box
-          onClick={() => navigate("/products")}
+          onClick={() => navigate("/categories")}
           sx={{ mt: 1, backgroundColor: main.primary, color: "#fff", borderRadius: radiusTokens.md, px: 3, py: 1.2, cursor: "pointer", fontFamily: typefaces.primary, fontWeight: 700, fontSize: 14 }}
         >
           Browse products

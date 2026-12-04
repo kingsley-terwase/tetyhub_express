@@ -6,7 +6,7 @@ import { NAV_LINKS } from "./data";
 import SearchBar from "./SearchBar";
 
 export default function MobileDrawer({ open, onClose, header }) {
-  const { navigate, isAuthenticated, goDashboard, logout } = header;
+  const { navigate, isAuthenticated, isCustomer, goDashboard, logout } = header;
   const go = (fn) => () => { onClose(); fn(); };
   const item = (label, fn) => (
     <ListItemButton key={label} onClick={go(fn)} sx={{ borderRadius: 2 }}>
@@ -27,7 +27,7 @@ export default function MobileDrawer({ open, onClose, header }) {
       </List>
       <Divider sx={{ my: 1 }} />
       {isAuthenticated ? (
-        <>{item("Dashboard", goDashboard)}{item("My account", () => navigate("/account"))}{item("Log out", logout)}</>
+        <>{!isCustomer && item("Dashboard", goDashboard)}{isCustomer && item("My account", () => navigate("/account"))}{item("Log out", logout)}</>
       ) : (
         <Box component="button" type="button" onClick={go(() => navigate("/login"))} sx={{ mt: 1, py: 1.4, border: 0, cursor: "pointer", borderRadius: 99, fontFamily: typefaces.display, fontWeight: 800, color: "#fff", backgroundColor: palette.primary }}>Login / Sign up</Box>
       )}
