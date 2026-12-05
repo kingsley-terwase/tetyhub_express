@@ -1,6 +1,6 @@
 import { Navigate, Route } from "react-router-dom";
 import { FocusLayout, PublicLayout } from "@/layouts";
-import { AboutPage, AccountPage, CartPage, CategoryListingPage, CheckoutPage, ContactPage, FAQPage, HomePage, HowItWorksPage, OrderConfirmedPage, PoliciesPage, SellPage, ServiceDetailPage, ServicesPage, StorePage, SupportPage, TrackOrderPage } from "@/pages/public";
+import { AboutPage, AccountPage, BookDetailPage, BookReaderPage, BooksPage, LibraryPage, CartPage, CategoryListingPage, CheckoutPage, ContactPage, FAQPage, HomePage, HowItWorksPage, OrderConfirmedPage, PoliciesPage, SellPage, ServiceDetailPage, ServicesPage, StorePage, SupportPage, TrackOrderPage } from "@/pages/public";
 import ProductDetailPage from "@/pages/public/ProductPage";
 import { OrderDetailPage, ReturnDetailPage, ReturnsListPage } from "@/pages/orders";
 import RequireAuth from "@/Utils/RequireAuth";
@@ -21,6 +21,10 @@ export function publicRoutes() {
       <Route path="/store/:vendorId" element={<StorePage />} />
       <Route path="/services" element={<ServicesPage />} />
       <Route path="/service/:slugId" element={<ServiceDetailPage />} />
+      <Route path="/books" element={<BooksPage />} />
+      <Route path="/books/:slugId" element={<BookDetailPage />} />
+      <Route path="/books/:slugId/read" element={<BookReaderPage />} />
+      <Route path="/library" element={<LibraryPage />} />
       <Route path="/how-it-works" element={<HowItWorksPage />} />
       <Route path="/support/report" element={<Navigate to="/support" replace />} />
       <Route path="/support" element={<SupportPage />} />

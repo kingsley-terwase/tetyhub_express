@@ -1,8 +1,9 @@
-import { GlanceRegular, DocumentLandscapeDataRegular, CalendarClockRegular, FormRegular, ShoppingBagRegular, WalletRegular, ShieldCheckmarkRegular, MailRegular, StarRegular, PersonRegular, WrenchSettingsRegular, MegaphoneRegular, CircleSparkleRegular, SettingsRegular } from "@fluentui/react-icons";
+import { GlanceRegular, BookRegular, DocumentLandscapeDataRegular, CalendarClockRegular, FormRegular, ShoppingBagRegular, WalletRegular, ShieldCheckmarkRegular, MailRegular, StarRegular, PersonRegular, WrenchSettingsRegular, MegaphoneRegular, CircleSparkleRegular, SettingsRegular } from "@fluentui/react-icons";
 
 export const vendor = [
     { label: "Overview", path: "/dashboard/seller", icon: GlanceRegular, section: "Main" },
     { label: "Services", path: "/dashboard/seller/services", icon: DocumentLandscapeDataRegular, section: "Sell" },
+    { label: "Books", path: "/dashboard/seller/books", icon: BookRegular, section: "Sell" },
     { label: "Bookings", path: "/dashboard/seller/bookings", icon: CalendarClockRegular, section: "Sell" },
     { label: "Products", path: "/dashboard/seller/products", icon: FormRegular, section: "Sell" },
     { label: "Orders", path: "/dashboard/seller/orders", icon: ShoppingBagRegular, section: "Sell" },

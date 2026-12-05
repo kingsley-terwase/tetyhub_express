@@ -1,4 +1,6 @@
 import { AddProductsPage, AiPage, BookingsPage, CampaignPage, CustomerPage, EditProductsPage, ListingsPage, MessagesPage, ProductsPage, PromotionsPage, ReviewsPage, SellerOverviewPage, SellerSettingsPage, SubscriptionPage, VerificationPage, WalletPage } from "@/pages/dashboard";
+import SellerBooksPage from "@/pages/dashboard/SellerDashboard/BooksPage";
+import BookFormPage from "@/pages/dashboard/SellerDashboard/BookFormPage";
 import DashboardServicePage from "@/pages/dashboard/SellerDashboard/ServicePage";
 import { OrderDetailPage, OrdersListPage } from "@/pages/orders";
 import { NotificationsPage } from "@/pages/notifications";
@@ -16,6 +18,9 @@ export function sellerRoutes() {
       <Route path="/dashboard/seller/products/add" element={<AddProductsPage />} />
       <Route path="/dashboard/seller/products/:id/edit" element={<EditProductsPage />} />
       <Route path="/dashboard/seller/services" element={<DashboardServicePage />} />
+      <Route path="/dashboard/seller/books" element={<SellerBooksPage />} />
+      <Route path="/dashboard/seller/books/new" element={<BookFormPage />} />
+      <Route path="/dashboard/seller/books/:id/edit" element={<BookFormPage />} />
       <Route path="/dashboard/seller/bookings" element={<BookingsPage />} />
       <Route path="/dashboard/seller/wallet" element={<WalletPage />} />
       <Route path={orders} element={<OrdersListPage scope="vendor" />} />

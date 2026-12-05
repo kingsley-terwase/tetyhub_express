@@ -17,3 +17,7 @@ export { default as FAQPage } from "./FAQPage";
 export { default as ContactPage } from "./ContactPage";
 export { default as PoliciesPage } from "./PoliciesPage";
 export { default as AccountPage } from "./AccountPage";
+export { default as BooksPage } from "./BooksPage";
+export { default as BookDetailPage } from "./BookDetailPage";
+export { default as BookReaderPage } from "./BookReaderPage";
+export { default as LibraryPage } from "./LibraryPage";

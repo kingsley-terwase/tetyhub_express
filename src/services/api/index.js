@@ -7,3 +7,4 @@ export { shippingApi, FALLBACK_SHIPPING_CATEGORIES, DEFAULT_SHIPPING_CATEGORY, S
 export { bookmarkApi, reviewApi } from "./engagement";
 export { storeApi, kycApi, subscriptionApi } from "./vendor";
 export { adminSupportApi, adminLogApi, countryApi, adminInviteApi } from "./admin";
+export { booksApi, libraryApi } from "./books";

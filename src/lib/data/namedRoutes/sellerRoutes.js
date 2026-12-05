@@ -1,4 +1,4 @@
-import { GlanceRegular, CubeRegular, WrenchSettingsRegular, DocumentLandscapeDataRegular, CalendarClockRegular, WalletRegular, WarningRegular, ShieldCheckmarkRegular, CircleSparkleRegular, ShoppingBagRegular, MailRegular, MegaphoneRegular, StarRegular, SettingsRegular } from "@fluentui/react-icons";
+import { GlanceRegular, BookRegular, CubeRegular, WrenchSettingsRegular, DocumentLandscapeDataRegular, CalendarClockRegular, WalletRegular, WarningRegular, ShieldCheckmarkRegular, CircleSparkleRegular, ShoppingBagRegular, MailRegular, MegaphoneRegular, StarRegular, SettingsRegular } from "@fluentui/react-icons";
 
 export const sellerRoutes = {
   "/dashboard/seller": {
@@ -24,6 +24,18 @@ export const sellerRoutes = {
   "/dashboard/seller/services": {
       label: "Services",
       icon: DocumentLandscapeDataRegular,
+    },
+  "/dashboard/seller/books": {
+      label: "Books",
+      icon: BookRegular,
+    },
+  "/dashboard/seller/books/new": {
+      label: "Publish Book",
+      icon: BookRegular,
+    },
+  "/dashboard/seller/books/:id/edit": {
+      label: "Edit Book",
+      icon: BookRegular,
     },
   "/dashboard/seller/bookings": {
       label: "Bookings",

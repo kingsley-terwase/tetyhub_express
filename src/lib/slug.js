@@ -3,6 +3,7 @@
  *   /category/phones-tablets      (category.slug, or slugified name)
  *   /products/iphone-13-128gb-42  (name + id — the id after the last dash is what the API needs)
  *   /service/deep-cleaning-7
+ *   /books/the-lagos-founder-101
  * Old numeric links such as /category/1 or /products/42 still resolve and are rewritten to the pretty form.
  */
 export const slugify = (value) =>
@@ -41,4 +42,5 @@ export const paths = {
   category: (c) => `/category/${c.slug || slugify(c.name)}`,
   product: (p) => `/products/${slugId(p.name ?? p.title, p.id)}`,
   service: (s) => `/service/${slugId(s.title ?? s.name, s.id)}`,
+  book: (b) => `/books/${slugId(b.title, b.id)}`,
 };

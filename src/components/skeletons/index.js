@@ -6,3 +6,4 @@ export { default as TableRowsSkeleton } from "./TableRowsSkeleton";
 export { default as PageSkeleton } from "./PageSkeleton";
 export { default as DetailSkeleton } from "./DetailSkeleton";
 export { default as StatSkeleton } from "./StatSkeleton";
+export { default as BookCardSkeleton } from "./BookCardSkeleton";
