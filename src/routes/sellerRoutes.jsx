@@ -5,6 +5,8 @@ import DashboardServicePage from "@/pages/dashboard/SellerDashboard/ServicePage"
 import { OrderDetailPage, OrdersListPage } from "@/pages/orders";
 import { NotificationsPage } from "@/pages/notifications";
 import { ProfilePage } from "@/pages/profile";
+import AdvertisingPage from "@/pages/dashboard/SellerDashboard/AdvertisingPage";
+import CreateCampaignPage from "@/pages/dashboard/SellerDashboard/AdvertisingPage/CreateCampaignPage";
 import { Route } from "react-router-dom";
 import { gate } from "./gate";
 
@@ -25,6 +27,10 @@ export function sellerRoutes() {
       <Route path="/dashboard/seller/wallet" element={<WalletPage />} />
       <Route path={orders} element={<OrdersListPage scope="vendor" />} />
       <Route path={`${orders}/:id`} element={<OrderDetailPage scope="vendor" backPath={orders} />} />
+      {/* Ads run on demo data until the API is live (Hooks/ads.js) */}
+      <Route path="/dashboard/seller/advertising" element={<AdvertisingPage />} />
+      <Route path="/dashboard/seller/advertising/new" element={<CreateCampaignPage />} />
+      <Route path="/dashboard/seller/advertising/:id/edit" element={<CreateCampaignPage />} />
       <Route path="/dashboard/seller/verification" element={<VerificationPage />} />
       <Route path="/dashboard/seller/subscription" element={<SubscriptionPage />} />
       <Route path="/dashboard/seller/seller-settings" element={<SellerSettingsPage />} />

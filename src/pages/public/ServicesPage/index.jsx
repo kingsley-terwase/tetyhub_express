@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { Search24Regular } from "@fluentui/react-icons";
 import { Container, Reveal } from "@/components/brand";
+import { AdSlot } from "@/components/ads";
 import { CtaBand } from "@/components/marketing";
 import { ServiceCard } from "@/components/market";
 import { GridSkeleton } from "@/components/skeletons";
@@ -17,6 +18,7 @@ export default function ServicesPage() {
     <Box sx={{ backgroundColor: bg.dashboard }}>
       <ServicesHero query={f.query} onQuery={f.setQuery} category={f.category} onCategory={f.setCategory} categories={f.categories} />
       <Container sx={{ maxWidth: 1400, py: { xs: 4, md: 6 } }}>
+        <AdSlot placement="services-top" sx={{ mb: 3 }} />
         <Box sx={{ display: "grid", gap: 3, alignItems: "start", gridTemplateColumns: { xs: "1fr", lg: "280px 1fr" } }}>
           <Box sx={{ position: { lg: "sticky" }, top: { lg: 150 } }}><FilterPanel f={f} /></Box>
           <Box>

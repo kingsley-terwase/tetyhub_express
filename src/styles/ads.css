@@ -1,0 +1,115 @@
+/* ───────── TetyHub ads ─────────
+   Creatives are themed with --ad-* variables (set inline from services/ads/themes.js).
+   Layout adapts to the slot's own width via container queries, so one creative looks right
+   in a 1400px banner, a 300px sidebar and a phone. */
+
+@keyframes thad-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes thad-sheen { from { transform: translateX(-120%) skewX(-18deg) } to { transform: translateX(260%) skewX(-18deg) } }
+@keyframes thm-in { from { opacity: 0; transform: translate(-50%, -46%) scale(.93) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+@keyframes thm-fall { 0% { opacity: 0; transform: translate(0, -30px) rotate(0) } 12% { opacity: 1 } 100% { opacity: 0; transform: translate(var(--x), 360px) rotate(var(--r)) } }
+
+.thad { container-type: inline-size; position: relative; display: block; width: 100%; border-radius: 18px; overflow: hidden; cursor: pointer; isolation: isolate; color: var(--ad-ink); text-align: left; font-family: inherit; box-shadow: 0 14px 34px -22px rgba(8, 20, 48, .55); transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease; animation: thad-in .5s ease both }
+.thad:hover { transform: translateY(-2px); box-shadow: 0 24px 44px -24px rgba(8, 20, 48, .6) }
+.thad:focus-visible { outline: 3px solid var(--ad-pop); outline-offset: 3px }
+.thad--static { cursor: default } .thad--static:hover { transform: none }
+
+.thad__in { position: relative; display: grid; background: linear-gradient(118deg, var(--ad-a) 0%, var(--ad-b) 52%, var(--ad-c) 125%) }
+.thad__in::before { content: ""; position: absolute; inset: 0; z-index: 0; background-image: var(--ad-pattern); background-size: 56px 56px; -webkit-mask-image: linear-gradient(100deg, transparent 18%, #000 96%); mask-image: linear-gradient(100deg, transparent 18%, #000 96%) }
+.thad__glow { position: absolute; z-index: 0; right: -8%; top: 50%; width: 58%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ad-pop) 75%, transparent) 0%, transparent 66%); opacity: .5 }
+
+.thad__art { position: absolute; z-index: 1; display: grid; place-items: center; pointer-events: none }
+.thad__motif { width: 100%; height: 100%; filter: drop-shadow(0 18px 16px rgba(0, 0, 0, .28)); animation: th-float-slow 9s ease-in-out infinite }
+.thad__photo { width: 82%; aspect-ratio: 1; border-radius: 22px; overflow: hidden; border: 4px solid #fff; transform: rotate(5deg); box-shadow: 0 20px 36px -12px rgba(0, 0, 0, .5) }
+.thad__photo img { width: 100%; height: 100%; object-fit: cover; display: block }
+.thad__spark { position: absolute; background: var(--ad-pop); animation: th-float 6s ease-in-out infinite }
+.thad__spark--a { width: 12px; height: 12px; border-radius: 50%; top: 6%; left: 4% }
+.thad__spark--b { width: 18px; height: 18px; bottom: 12%; right: -2%; clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%); animation-delay: -2s }
+.thad__spark--c { width: 8px; height: 8px; border-radius: 50%; top: 42%; right: -8%; opacity: .7; animation-delay: -4s }
+
+.thad__copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0 }
+.thad__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.thad__avatar { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 10px; font-weight: 900; background: var(--ad-ink); color: var(--ad-a); flex: none }
+.thad__brand { font-size: 13px; font-weight: 800; opacity: .92 }
+.thad__badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; background: var(--ad-pop); color: var(--ad-pop-ink); transform: rotate(-2.5deg); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5) }
+.thad__title { margin: 0; font-weight: 900; line-height: 1.06; letter-spacing: -.022em; text-wrap: balance }
+.thad__text { margin: 0; font-size: 14px; line-height: 1.45; opacity: .88; max-width: 52ch; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden }
+.thad__cta { position: relative; z-index: 2; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: 900; white-space: nowrap; background: var(--ad-pop); color: var(--ad-pop-ink); box-shadow: 0 12px 22px -12px rgba(0, 0, 0, .6); transition: transform .25s ease }
+.thad__cta::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); transform: translateX(-120%) skewX(-18deg) }
+.thad:hover .thad__cta { transform: translateX(3px) } .thad:hover .thad__cta::after { animation: thad-sheen .9s ease }
+.thad__price { font-style: normal; font-weight: 800; opacity: .8; padding-left: 10px; border-left: 1.5px solid currentColor }
+.thad__tag { position: absolute; z-index: 3; top: 10px; right: 12px; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fff; background: rgba(8, 16, 38, .34); backdrop-filter: blur(6px) }
+
+/* ── leaderboard ── */
+.thad--leaderboard .thad__in { min-height: 150px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 22px; padding: 20px 230px 20px 30px }
+.thad--leaderboard .thad__art { right: 24px; top: 50%; width: 158px; height: 158px; margin-top: -79px }
+.thad--leaderboard .thad__title { font-size: 28px }
+.thad--leaderboard .thad__text { -webkit-line-clamp: 1 }
+@container (max-width: 700px) {
+  .thad--leaderboard .thad__in { grid-template-columns: 1fr; row-gap: 12px; padding: 20px 118px 20px 20px }
+  .thad--leaderboard .thad__art { width: 96px; height: 96px; margin-top: -48px; right: 12px }
+  .thad--leaderboard .thad__title { font-size: 21px } .thad--leaderboard .thad__text { -webkit-line-clamp: 2; font-size: 13px }
+}
+@container (max-width: 420px) { .thad--leaderboard .thad__art { opacity: .35; width: 110px; height: 110px; margin-top: -55px; right: -14px } .thad--leaderboard .thad__in { padding-right: 20px } }
+
+/* ── billboard ── */
+.thad--billboard .thad__in { min-height: 260px; align-content: center; justify-items: start; row-gap: 18px; padding: 34px 380px 34px 44px }
+.thad--billboard .thad__art { right: 36px; top: 50%; width: 300px; height: 300px; margin-top: -150px }
+.thad--billboard .thad__title { font-size: 42px } .thad--billboard .thad__text { -webkit-line-clamp: 3; font-size: 15.5px }
+@container (max-width: 820px) {
+  .thad--billboard .thad__in { padding: 28px 170px 28px 26px; min-height: 230px } .thad--billboard .thad__art { width: 170px; height: 170px; margin-top: -85px; right: 14px }
+  .thad--billboard .thad__title { font-size: 28px } .thad--billboard .thad__text { -webkit-line-clamp: 2; font-size: 14px }
+}
+@container (max-width: 480px) { .thad--billboard .thad__in { padding: 24px 20px } .thad--billboard .thad__art { opacity: .25; right: -30px } }
+
+/* ── rectangle (sidebar) ── */
+.thad--rectangle { align-self: start }
+.thad--rectangle .thad__in { min-height: 272px; align-content: end; justify-items: start; row-gap: 12px; padding: 18px }
+.thad--rectangle .thad__art { top: 4px; right: 4px; width: 38%; height: 38% }
+.thad--rectangle .thad__title { font-size: 22px } .thad--rectangle .thad__text { -webkit-line-clamp: 2; font-size: 12.5px }
+.thad--rectangle .thad__cta { padding: 8px 16px; font-size: 13px }
+
+/* ── grid card (sits between products) ── */
+.thad--card { height: 100%; display: flex; flex-direction: column } .thad--card .thad__in { flex: 1 }
+.thad--card .thad__in { min-height: 360px; grid-template-rows: 1fr auto auto; justify-items: start; row-gap: 10px; padding: 16px }
+.thad--card .thad__art { position: relative; grid-row: 1; justify-self: center; width: 62%; max-height: 100%; aspect-ratio: 1; margin-top: 12px }
+.thad--card .thad__copy { grid-row: 2 } .thad--card .thad__cta { grid-row: 3; padding: 8px 16px; font-size: 13px }
+.thad--card .thad__title { font-size: 19px } .thad--card .thad__text { display: none }
+
+/* ── header strip ── */
+.thad-strip { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 36px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: var(--ad-ink); background: linear-gradient(90deg, var(--ad-a), var(--ad-b), var(--ad-a)) }
+.thad-strip__tag { padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 900; background: var(--ad-pop); color: var(--ad-pop-ink) }
+.thad-strip u { text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ad-pop); font-weight: 900 }
+
+/* ── landing popup ── */
+.thm { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(960px, 94vw); max-height: 92vh; display: grid; grid-template-columns: 1.02fr 1fr; border-radius: 28px; overflow: hidden; outline: 0; box-shadow: 0 50px 110px -30px rgba(3, 10, 28, .75); animation: thm-in .6s cubic-bezier(.16, 1, .3, 1) both }
+.thm--static { position: relative; top: auto; left: auto; transform: none; animation: none; width: 960px; max-height: none }
+.thm__art { position: relative; min-height: 540px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(150deg, var(--ad-a) 0%, var(--ad-b) 55%, var(--ad-c) 130%) }
+.thm__art::before { content: ""; position: absolute; inset: 0; background-image: var(--ad-pattern); background-size: 64px 64px; -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 10%, transparent 80%); mask-image: radial-gradient(circle at 50% 55%, #000 10%, transparent 80%) }
+.thm__glow { position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ad-pop) 80%, transparent), transparent 68%); opacity: .6 }
+.thm__motif { position: relative; width: 66%; aspect-ratio: 1; display: grid; place-items: center }
+.thm__motif .thad__motif { filter: drop-shadow(0 28px 24px rgba(0, 0, 0, .35)) }
+.thm__advertiser { position: absolute; left: 22px; bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--ad-ink); font-weight: 800; font-size: 14px }
+.thm__body { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 46px 46px 30px; overflow-y: auto }
+.thm__title { margin: 0; font-size: 44px; font-weight: 900; line-height: 1.03; letter-spacing: -.028em; text-wrap: balance }
+.thm__text { margin: 0; font-size: 16px; line-height: 1.55; max-width: 44ch }
+.thm__code { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px 10px 16px; border: 2px dashed var(--ad-cta); border-radius: 14px; cursor: pointer; background: transparent; font-family: inherit; color: inherit; text-align: left }
+.thm__code b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; letter-spacing: .14em }
+.thm__copy { padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; background: var(--ad-cta); color: var(--ad-cta-ink) }
+.thm__count { display: flex; gap: 8px }
+.thm__count span { min-width: 56px; padding: 8px 6px 6px; border-radius: 12px; text-align: center; background: var(--ad-b); color: #fff }
+.thm__count b { display: block; font-size: 22px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums } .thm__count small { font-size: 10.5px; font-weight: 700; opacity: .8 }
+.thm__cta { display: inline-flex; align-items: center; justify-content: center; padding: 14px 28px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 16px; font-weight: 900; background: var(--ad-cta); color: var(--ad-cta-ink); box-shadow: 0 16px 28px -14px var(--ad-cta); transition: transform .2s ease }
+.thm__cta:hover { transform: translateY(-2px) }
+.thm__later { border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; opacity: .7; padding: 8px 6px } .thm__later:hover { opacity: 1 }
+.thm__x { position: absolute; z-index: 5; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer; background: rgba(8, 16, 38, .55); color: #fff; backdrop-filter: blur(6px); transition: transform .2s ease } .thm__x:hover { transform: rotate(90deg) }
+.thm__nav { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; opacity: .75 }
+.thm__confetti i { position: absolute; top: 0; left: var(--l); width: 9px; height: 15px; border-radius: 2px; background: var(--c); animation: thm-fall 2.4s cubic-bezier(.2, .7, .3, 1) var(--d) both }
+
+@media (max-width: 760px) {
+  .thm { grid-template-columns: 1fr; width: min(440px, 94vw); max-height: 94vh; overflow-y: auto }
+  .thm__art { min-height: 210px } .thm__motif { width: 46% } .thm__body { padding: 24px 22px 20px; gap: 12px } .thm__title { font-size: 30px } .thm__text { font-size: 14.5px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thad, .thad__motif, .thad__spark, .thm, .thm__confetti i, .thad:hover .thad__cta::after { animation: none !important }
+}
+.thm--static .thm__body { overflow: visible }

@@ -12,6 +12,7 @@ export const vendor = [
     { label: "Messages", path: "/dashboard/seller/messages", icon: MailRegular, section: "Customers", mock: true },
     { label: "Reviews", path: "/dashboard/seller/reviews", icon: StarRegular, section: "Customers", mock: true },
     { label: "Customers", path: "/dashboard/seller/customers", icon: PersonRegular, section: "Customers", mock: true },
+    { label: "Advertising", path: "/dashboard/seller/advertising", icon: MegaphoneRegular, section: "Grow" },
     { label: "Campaign", path: "/dashboard/seller/campaign", icon: WrenchSettingsRegular, section: "Grow", feature: "campaigns" },
     { label: "Promotions", path: "/dashboard/seller/promotions", icon: MegaphoneRegular, section: "Grow", feature: "promotedListings" },
     { label: "AI Assistant", path: "/dashboard/seller/ai", icon: CircleSparkleRegular, section: "Grow", feature: "aiAgents" },

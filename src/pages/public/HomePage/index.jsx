@@ -1,5 +1,6 @@
 import { Box, Stack } from "@mui/material";
 import { Container } from "@/components/brand";
+import { AdSlot, LandingCampaignModal } from "@/components/ads";
 import { useColor } from "@/contexts/color";
 import { gradients } from "@/lib/theme";
 import { useMarketplaceHome } from "@/Hooks/marketplace";
@@ -25,17 +26,21 @@ export default function HomePage() {
 
   return (
     <Box sx={{ backgroundColor: bg.dashboard, backgroundImage: gradients.mesh, backgroundRepeat: "no-repeat", backgroundSize: "100% 700px", pb: 8, overflowX: "hidden" }}>
+      <LandingCampaignModal />
       <Container sx={{ maxWidth: 1400, pt: 2 }}>
         <Stack gap={{ xs: 4, md: 6 }}>
           <HeroSection categories={categories} />
           <QuickTiles />
+          <AdSlot placement="home-leaderboard" />
           <FlashSales products={products} loading={loading} />
           <ProductShelf title="Top picks for you" subtitle="Featured by TetyHub" products={featured.slice(0, 12)} loading={loading} />
+          <AdSlot placement="home-billboard" />
           <ServicesBand />
           <TopCategories categories={categories} loading={loading} />
           <ProductShelf title="Best sellers" subtitle="What everyone is buying" products={bestSellers} loading={loading} />
           <ServiceCategoryGrid />
           <ProductShelf title="Budget finds" subtitle="Great things under ₦25,000" products={budget} loading={loading} />
+          <AdSlot placement="home-lower" />
           <MoreToLove products={products} />
         </Stack>
       </Container>

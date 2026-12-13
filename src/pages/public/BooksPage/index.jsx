@@ -1,6 +1,7 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { BookOpen24Regular } from "@fluentui/react-icons";
 import { Container, Reveal } from "@/components/brand";
+import { AdSlot } from "@/components/ads";
 import { BookCard, SortSelect } from "@/components/books";
 import { CtaBand } from "@/components/marketing";
 import { GridSkeleton } from "@/components/skeletons";
@@ -17,6 +18,7 @@ export default function BooksPage() {
     <Box sx={{ backgroundColor: bg.dashboard }}>
       <BooksHero query={f.query} onQuery={f.setQuery} category={f.category} onCategory={f.setCategory} />
       <Container sx={{ maxWidth: 1400, py: { xs: 4, md: 6 } }}>
+        <AdSlot placement="books-top" sx={{ mb: 3 }} />
         <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ sm: "center" }} justifyContent="space-between" gap={1.5} sx={{ mb: 2.5 }}>
           <Typography sx={{ fontFamily: typefaces.display, fontWeight: 900, fontSize: 20, color: fg.primary }}>
             {f.loading ? "Finding books…" : `${f.total} book${f.total === 1 ? "" : "s"} found`}

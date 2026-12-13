@@ -1,6 +1,8 @@
 // @ts-nocheck
 
 import { Box, CircularProgress } from "@mui/material";
+import { AdSlot } from "@/components/ads";
+import { Container } from "@/components/brand";
 
 import { useCartPage } from "./useCartPage";
 import YouReSaving from "./YouReSaving";
@@ -48,6 +50,7 @@ export default function CartPage() {
       <Cart fg={fg} itemCount={itemCount} />
 
       <YouReSaving applyPromo={applyPromo} bg={bg} border={border} discount={discount} fg={fg} goToCheckout={goToCheckout} grouped={grouped} itemCount={itemCount} loading={loading} main={main} moveToCart={moveToCart} moveToSaved={moveToSaved} pendingId={pendingId} promo={promo} promoError={promoError} promoInput={promoInput} removeItem={removeItem} removeSaved={removeSaved} saved={saved} savingsTotal={savingsTotal} setPromoInput={setPromoInput} setQty={setQty} shippingFee={shippingFee} subtotal={subtotal} total={total} />
+      <Container sx={{ maxWidth: 1400, pb: 6 }}><AdSlot placement="cart-banner" /></Container>
     </Box>
   );
 }

@@ -19,3 +19,4 @@ export { default as SwitchField } from "./SwitchField";
 export { default as ImageField } from "./ImageField";
 export { default as Pager } from "./Pager";
 export { default as InfoList } from "./InfoList";
+export { default as LiveCapture } from "./LiveCapture";

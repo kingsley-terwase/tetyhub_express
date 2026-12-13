@@ -1,4 +1,5 @@
 import { Box } from "@mui/material";
+import { AdSlot } from "@/components/ads";
 
 import { useVendorOverview } from "@/Hooks/vendor";
 import KpiGrid from "./sections/KpiGrid";
@@ -17,6 +18,7 @@ export default function SellerOverviewPage() {
   return (
     <Box sx={{ maxWidth: 1360, mx: "auto" }}>
       <Welcome data={data} />
+      <AdSlot placement="vendor-dashboard" sx={{ mb: 3 }} />
       <KpiGrid kpis={data?.kpis} loading={loading} />
       <Box sx={{ display: "grid", gap: 2.5, mb: 3, gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.7fr) minmax(0, 1fr)" } }}>
         <RevenueChart series={data?.series} loading={loading} />

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
-import { ActionButton, FieldInput, ImageField, PageHeader, Panel, Pill, SelectInput } from "@/components/dashboard";
+import { ActionButton, FieldInput, LiveCapture, PageHeader, Panel, Pill, SelectInput } from "@/components/dashboard";
 import { useKycSubmit } from "@/Hooks/vendorAccount";
 import { useAuthStore } from "@/store/auth";
 import { useColor } from "@/contexts/color";
@@ -39,7 +39,7 @@ export default function VerificationPage() {
     <Box sx={{ maxWidth: 820, mx: "auto" }}>
       <PageHeader eyebrow="Account" title="Verification" subtitle="Verified sellers earn buyers' trust and unlock payouts. A person reviews every submission." />
       <Stack gap={2.5}>
-        <Panel title="1 · Identity" subtitle="Government ID plus a clear selfie." action={<Status done={idDone} />}>
+        <Panel title="1 · Identity" subtitle="Government ID plus a live selfie, both taken with your camera." action={<Status done={idDone} />}>
           {idDone ? (
             <Stack gap={1.5} alignItems="flex-start"><Typography sx={{ fontSize: 14.5, color: fg.secondary }}>Thanks — we're checking your details. You'll get a notification when it's approved.</Typography><ActionButton variant="ghost" size="sm" onClick={resetId}>Submit again</ActionButton></Stack>
           ) : (
@@ -50,20 +50,20 @@ export default function VerificationPage() {
                 <SelectInput label="Issuing country" value={id.country} onChange={(v) => setId({ ...id, country: v })} options={COUNTRIES} />
               </Box>
               <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-                <ImageField label="Photo of your ID" value={id.id_document} onChange={(v) => setId({ ...id, id_document: v })} size={96} helper="Front of the card, all corners visible" />
-                <ImageField label="Selfie" round value={id.selfie_image} onChange={(v) => setId({ ...id, selfie_image: v })} size={96} helper="Face the camera, good light" />
+                <LiveCapture kind="document" label="Photo of your ID" value={id.id_document} onChange={(v) => setId({ ...id, id_document: v })} title="Photograph your ID" helper="Front of the card, all corners visible. Taken live." />
+                <LiveCapture kind="selfie" label="Selfie" value={id.selfie_image} onChange={(v) => setId({ ...id, selfie_image: v })} helper="Face the camera in good light. Taken live." />
               </Box>
               <Stack direction="row" justifyContent="flex-end"><ActionButton type="submit" disabled={!idOk || identity.busy}>{identity.busy ? "Submitting…" : "Submit identity"}</ActionButton></Stack>
             </Stack>
           )}
         </Panel>
-        <Panel title="2 · Proof of address" subtitle="A document from the last 3 months showing your name and address." action={<Status done={adDone} />}>
+        <Panel title="2 · Proof of address" subtitle="A document from the last 3 months showing your name and address. Photograph it with your camera." action={<Status done={adDone} />}>
           {adDone ? (
             <Stack gap={1.5} alignItems="flex-start"><Typography sx={{ fontSize: 14.5, color: fg.secondary }}>Your document is with our team for review.</Typography><ActionButton variant="ghost" size="sm" onClick={resetAd}>Submit again</ActionButton></Stack>
           ) : (
             <Stack gap={2} component="form" onSubmit={sendAd}>
               <SelectInput label="Document type" value={ad.doc_type} onChange={(v) => setAd({ ...ad, doc_type: v })} options={DOC_TYPES} />
-              <ImageField label="Document photo or scan" value={ad.doc_image} onChange={(v) => setAd({ ...ad, doc_image: v })} size={96} />
+              <LiveCapture kind="document" label="Photo of the document" value={ad.doc_image} onChange={(v) => setAd({ ...ad, doc_image: v })} title="Photograph your document" helper="Name and address clearly visible. Taken live." />
               <Stack direction="row" justifyContent="flex-end"><ActionButton type="submit" disabled={!ad.doc_image || address.busy}>{address.busy ? "Submitting…" : "Submit address proof"}</ActionButton></Stack>
             </Stack>
           )}

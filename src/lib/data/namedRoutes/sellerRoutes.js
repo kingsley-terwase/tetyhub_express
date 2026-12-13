@@ -1,6 +1,9 @@
 import { GlanceRegular, BookRegular, CubeRegular, WrenchSettingsRegular, DocumentLandscapeDataRegular, CalendarClockRegular, WalletRegular, WarningRegular, ShieldCheckmarkRegular, CircleSparkleRegular, ShoppingBagRegular, MailRegular, MegaphoneRegular, StarRegular, SettingsRegular } from "@fluentui/react-icons";
 
 export const sellerRoutes = {
+  "/dashboard/seller/advertising": { label: "Advertising", icon: MegaphoneRegular },
+  "/dashboard/seller/advertising/new": { label: "New campaign", icon: MegaphoneRegular },
+  "/dashboard/seller/advertising/:id/edit": { label: "Edit campaign", icon: MegaphoneRegular },
   "/dashboard/seller": {
       label: "Overview",
       icon: GlanceRegular,

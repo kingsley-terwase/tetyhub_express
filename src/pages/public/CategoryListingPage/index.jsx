@@ -1,7 +1,9 @@
+import { Fragment } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { Search24Regular } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 import { Container, Reveal } from "@/components/brand";
+import { AdSlot } from "@/components/ads";
 import { ProductCard } from "@/components/market";
 import { GridSkeleton } from "@/components/skeletons";
 import { useColor } from "@/contexts/color";
@@ -23,8 +25,9 @@ export default function CategoryListingPage() {
       <CategoryHero category={c.category} subs={c.subs} subcategory={c.subcategory} loading={c.loadingMeta} count={c.list.loading ? null : c.products.length} onSub={(s) => c.set({ subcategory: s })} />
       <Container sx={{ maxWidth: 1400, pt: 4 }}>
         <Box sx={{ display: "grid", gap: 3, alignItems: "start", gridTemplateColumns: { xs: "1fr", lg: "270px 1fr" } }}>
-          <Box sx={{ position: { lg: "sticky" }, top: { lg: 150 } }}><FiltersPanel sort={c.sort} maxPrice={c.maxPrice} priceCeiling={c.priceCeiling} set={c.set} /></Box>
+          <Box sx={{ position: { lg: "sticky" }, top: { lg: 150 }, display: "grid", gap: 2.5 }}><FiltersPanel sort={c.sort} maxPrice={c.maxPrice} priceCeiling={c.priceCeiling} set={c.set} /><Box sx={{ display: { xs: "none", lg: "block" } }}><AdSlot placement="category-sidebar" /></Box></Box>
           <Box>
+            <AdSlot placement="category-top" sx={{ mb: 2.5 }} />
             {c.list.loading || c.loadingMeta ? <GridSkeleton count={12} /> : c.notFound ? (
               <Stack alignItems="center" className="th-pop" sx={{ py: 10, textAlign: "center", color: fg.secondary }}>
                 <Search24Regular style={{ fontSize: 56 }} /><Typography sx={{ mt: 1, fontFamily: typefaces.display, fontWeight: 900, fontSize: 22, color: fg.primary }}>We couldn't find that category</Typography>
@@ -37,7 +40,12 @@ export default function CategoryListingPage() {
               </Stack>
             ) : (
               <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "repeat(2, 1fr)", md: "repeat(3, 1fr)", xl: "repeat(4, 1fr)" } }}>
-                {c.products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
+                {c.products.map((p, i) => (
+                  <Fragment key={p.id}>
+                    {i > 0 && i % 8 === 5 && <AdSlot placement="category-inline" />}
+                    <Reveal delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>
+                  </Fragment>
+                ))}
               </Box>
             )}
             <PageNav page={c.page} totalPages={c.totalPages} onPage={(p) => c.set({ page: p })} />

@@ -1,6 +1,8 @@
 import { GlanceRegular, PersonStarRegular, CubeRegular, CurrencyDollarRupeeRegular, MegaphoneRegular, DocumentLandscapeDataRegular, ChatRegular, StarRegular, ShoppingBagRegular } from "@fluentui/react-icons";
 
 export const adminRoutes = {
+  "/dashboard/admin/ads": { label: "Ads & Campaigns", icon: MegaphoneRegular },
+  "/dashboard/admin/ads/new": { label: "New house campaign", icon: MegaphoneRegular },
   "/dashboard/admin": {
       label: "Overview",
       icon: GlanceRegular,

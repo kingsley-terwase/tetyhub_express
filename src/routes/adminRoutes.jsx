@@ -21,6 +21,8 @@ import CountriesPage from "@/pages/dashboard/AdminDashboard/CountriesPage";
 import { OrderDetailPage, OrdersListPage } from "@/pages/orders";
 import { NotificationsPage } from "@/pages/notifications";
 import { ProfilePage } from "@/pages/profile";
+import AdsAdminPage from "@/pages/dashboard/AdminDashboard/AdsAdminPage";
+import CreateHouseCampaignPage from "@/pages/dashboard/AdminDashboard/AdsAdminPage/CreateHouseCampaignPage";
 import { gate } from "./gate";
 import { Route } from "react-router-dom";
 
@@ -114,6 +116,8 @@ export function adminRoutes() {
         path="/dashboard/admin/reviews"
         element={gate(<ReviewsModerationPage />, "Review moderation")}
       />
+      <Route path="/dashboard/admin/ads" element={<AdsAdminPage />} />
+      <Route path="/dashboard/admin/ads/new" element={<CreateHouseCampaignPage />} />
       <Route path="/dashboard/admin/countries" element={<CountriesPage />} />
       <Route path="/dashboard/admin/profile" element={<ProfilePage />} />
       <Route path="/dashboard/admin/notifications" element={<NotificationsPage />} />

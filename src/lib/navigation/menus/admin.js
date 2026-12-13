@@ -62,6 +62,11 @@ export const admin = [
       icon: WalletRegular,
     },
     {
+      label: "Ads & Campaigns",
+      path: "/dashboard/admin/ads",
+      icon: MegaphoneRegular,
+    },
+    {
       label: "Promotions",
       path: "/dashboard/admin/promotions", mock: true,
       icon: TagRegular,

@@ -8,17 +8,17 @@ export const fonts = {
   display: {
     family: "Nunito",
     weights: [600, 700, 800, 900],
-    fallback: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    fallback: "Nunito, -apple-system, 'Segoe UI', Roboto, sans-serif",
   },
   body: {
     family: "Nunito",
     weights: [400, 500, 600, 700],
-    fallback: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    fallback: "Nunito, -apple-system, 'Segoe UI', Roboto, sans-serif",
   },
   mono: {
     family: "JetBrains Mono",
     weights: [400, 500, 600],
-    fallback: "ui-monospace, SFMono-Regular, Menlo, monospace",
+    fallback: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
   },
 };
 

@@ -2,6 +2,7 @@ import { Box, Stack, Typography } from "@mui/material";
 import { Search24Regular } from "@fluentui/react-icons";
 import { useNavigate } from "react-router-dom";
 import { Container } from "@/components/brand";
+import { AdSlot } from "@/components/ads";
 import { ProductCard, Rail, SectionBar } from "@/components/market";
 import { DetailSkeleton } from "@/components/skeletons";
 import { useColor } from "@/contexts/color";
@@ -36,7 +37,10 @@ export default function ProductPage() {
         <Typography sx={{ mb: 2, fontSize: 13.5, color: fg.tertiary }}>Home › {product.categoryName ?? "Products"} › <strong style={{ color: "inherit" }}>{product.name}</strong></Typography>
         <Box key={product.id} className="th-slide-up" sx={{ display: "grid", gap: { xs: 3, md: 5 }, alignItems: "start", gridTemplateColumns: { xs: "1fr", lg: "1.1fr 1fr" }, mb: 4 }}>
           <Gallery images={product.images} name={product.name} discount={product.discount} active={p.image} onSelect={p.setImage} />
-          <BuyBox product={product} qty={p.qty} setQty={p.setQty} variantId={p.variantId} setVariantId={p.setVariantId} busy={p.busy} add={p.add} save={p.save} />
+          <Box sx={{ display: "grid", gap: 2.5, minWidth: 0 }}>
+            <BuyBox product={product} qty={p.qty} setQty={p.setQty} variantId={p.variantId} setVariantId={p.setVariantId} busy={p.busy} add={p.add} save={p.save} />
+            <AdSlot placement="product-sidebar" />
+          </Box>
         </Box>
         <InfoTabs product={product} />
       </Container>
